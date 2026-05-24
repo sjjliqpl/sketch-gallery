@@ -5,7 +5,11 @@
       "name": "GStack 投标系统",
       "description": "自动生成投标文件的多智能体系统，支持解析招标文件、智能分析、自动生成完整投标文档",
       "github": "https://github.com/sjjliqpl/test-gstack",
-      "tags": ["投标", "文档生成", "多智能体"],
+      "tags": [
+        "投标",
+        "文档生成",
+        "多智能体"
+      ],
       "date": "2025-05-01",
       "sketches": [
         {
@@ -14,6 +18,50 @@
           "file": "projects/gstack/bid-system.html",
           "date": "2025-05-01",
           "summary": "主界面草图，三栏布局：左侧步骤流程导航、中间主操作区（上传招标文件、处理进度、预览）、右侧实时日志面板"
+        }
+      ]
+    },
+    {
+      "id": "codegraph",
+      "name": "CodeGraph",
+      "description": "语义代码智能工具，通过构建代码关系图谱，增强 Claude Code、Cursor、Codex 等 AI 编码助手的代码理解和导航能力",
+      "github": "https://github.com/colbymchenry/codegraph",
+      "tags": [
+        "代码智能",
+        "Claude Code",
+        "语义分析",
+        "开发工具"
+      ],
+      "date": "2025-05-24",
+      "sketches": [
+        {
+          "id": "architecture-diagram",
+          "title": "CodeGraph 架构图",
+          "file": "projects/codegraph/architecture-diagram.html",
+          "date": "2026-05-24",
+          "summary": "展示 CodeGraph 核心架构的交互式示意图，包含代码解析、图谱构建、查询接口等模块及其数据流关系"
+        }
+      ]
+    },
+    {
+      "id": "karpathy-skills",
+      "name": "Andrej Karpathy Skills",
+      "description": "受 Andrej Karpathy 启发的 Claude Code 指南集，通过单一 CLAUDE.md 文件改善 LLM 编码行为，避免常见的 AI 编码陷阱",
+      "github": "https://github.com/multica-ai/andrej-karpathy-skills",
+      "tags": [
+        "Claude Code",
+        "CLAUDE.md",
+        "编码规范",
+        "LLM"
+      ],
+      "date": "2025-05-24",
+      "sketches": [
+        {
+          "id": "overview",
+          "title": "andrej-karpathy-skills 全方位解析",
+          "file": "projects/karpathy-skills/overview.html",
+          "date": "2026-05-24",
+          "summary": "项目全览页，介绍核心理念、解决的 LLM 编码问题、CLAUDE.md 内容结构及使用方式"
         }
       ]
     }

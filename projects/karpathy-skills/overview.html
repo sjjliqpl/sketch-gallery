@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>andrej-karpathy-skills · 全方位解析</title>
+  <style>
+    :root {
+      --blue: #3b82f6;
+      --blue-light: #eff6ff;
+      --blue-mid: #bfdbfe;
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --green-mid: #bbf7d0;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --red-mid: #fecaca;
+      --orange: #ea580c;
+      --orange-light: #fff7ed;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --gray: #6b7280;
+      --gray-light: #f9fafb;
+      --gray-mid: #e5e7eb;
+      --text: #111827;
+      --text-sec: #4b5563;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f8fafc;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #3b82f6 100%);
+      color: #fff;
+      padding: 40px 24px 32px;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
+    header p { margin-top: 8px; opacity: 0.85; font-size: 1rem; }
+    .tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 0.78rem;
+      margin: 4px 3px 0;
+    }
+
+    /* ── Nav tabs ── */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      background: #fff;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--gray-mid);
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tab-btn {
+      background: var(--gray-light);
+      border: 1.5px solid var(--gray-mid);
+      border-radius: 8px;
+      padding: 6px 16px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+      color: var(--text-sec);
+    }
+    .tab-btn:hover, .tab-btn.active {
+      background: var(--blue-light);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* ── Main layout ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .emoji { font-size: 1.3rem; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 700px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 701px) and (max-width: 900px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── Principle cards ── */
+    .principle {
+      border-radius: var(--radius);
+      padding: 18px;
+      border-left: 4px solid;
+    }
+    .p1 { background: var(--blue-light); border-color: var(--blue); }
+    .p2 { background: var(--green-light); border-color: var(--green); }
+    .p3 { background: var(--orange-light); border-color: var(--orange); }
+    .p4 { background: var(--purple-light); border-color: var(--purple); }
+    .principle h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 8px; }
+    .principle ul { padding-left: 16px; font-size: 0.85rem; color: var(--text-sec); }
+    .principle ul li { margin-bottom: 4px; }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+    .flow-node {
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-align: center;
+      min-width: 110px;
+    }
+    .flow-arrow {
+      font-size: 1.4rem;
+      color: var(--gray);
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+    .fn-input  { background: #dbeafe; color: #1e40af; }
+    .fn-read   { background: #e0e7ff; color: #3730a3; }
+    .fn-inject { background: #fef9c3; color: #854d0e; }
+    .fn-llm    { background: #dcfce7; color: #14532d; }
+    .fn-bad    { background: var(--red-light); color: var(--red); border: 1.5px solid var(--red-mid); }
+    .fn-good   { background: var(--green-light); color: var(--green); border: 1.5px solid var(--green-mid); }
+
+    /* ── Compare table ── */
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .cmp-table th {
+      background: var(--gray-light);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 2px solid var(--gray-mid);
+    }
+    .cmp-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--gray-mid);
+      vertical-align: top;
+    }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .badge-good { background: var(--green-light); color: var(--green); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600; }
+    .badge-bad  { background: var(--red-light); color: var(--red); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; font-weight: 600; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    code { font-family: "JetBrains Mono", "Fira Code", monospace; }
+    .inline-code {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.88em;
+    }
+
+    /* ── Test steps ── */
+    .step-list { counter-reset: steps; }
+    .step {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 14px;
+      align-items: flex-start;
+    }
+    .step-num {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-body { flex: 1; }
+    .step-body strong { display: block; margin-bottom: 4px; font-size: 0.92rem; }
+    .step-body p { font-size: 0.85rem; color: var(--text-sec); }
+
+    /* ── Test scenario cards ── */
+    .scenario {
+      border-radius: var(--radius);
+      border: 1.5px solid var(--gray-mid);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .scenario-header {
+      background: var(--gray-light);
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .scenario-body { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .scenario-body { grid-template-columns: 1fr; } }
+    .scenario-col h4 { font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .scenario-col p { font-size: 0.82rem; color: var(--text-sec); }
+    .col-bad h4  { color: var(--red); }
+    .col-good h4 { color: var(--green); }
+
+    /* ── Highlight box ── */
+    .info-box {
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.88rem;
+    }
+    .info-blue   { background: var(--blue-light);   border-left: 4px solid var(--blue); }
+    .info-green  { background: var(--green-light);  border-left: 4px solid var(--green); }
+    .info-orange { background: var(--orange-light); border-left: 4px solid var(--orange); }
+
+    /* ── Section title ── */
+    .sec-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray-mid);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ── Mechanism diagram ── */
+    .mech-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      align-items: center;
+    }
+    .mech-box {
+      width: 100%;
+      max-width: 520px;
+      border-radius: 10px;
+      padding: 12px 18px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .mech-arrow {
+      font-size: 1.6rem;
+      color: var(--gray);
+      margin: 2px 0;
+    }
+    .mech-note {
+      font-size: 0.78rem;
+      color: var(--text-sec);
+      font-weight: 400;
+      display: block;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧠 andrej-karpathy-skills</h1>
+  <p>让 AI 编程助手更谨慎、更简洁、更精准的行为指令框架</p>
+  <div style="margin-top:12px">
+    <span class="tag">来自 Andrej Karpathy</span>
+    <span class="tag">4 条核心原则</span>
+    <span class="tag">CLAUDE.md 注入</span>
+    <span class="tag">Copilot CLI 兼容</span>
+  </div>
+</header>
+
+<!-- Nav -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')">📋 项目概览</button>
+  <button class="tab-btn" onclick="switchTab('logic')">⚙️ 底层逻辑</button>
+  <button class="tab-btn" onclick="switchTab('flow')">🔀 工作流程图</button>
+  <button class="tab-btn" onclick="switchTab('install')">🔧 接入 Copilot CLI</button>
+  <button class="tab-btn" onclick="switchTab('test')">🧪 对比测试方案</button>
+</div>
+
+<main>
+
+<!-- ══════════ TAB 1: 概览 ══════════ -->
+<div class="section active" id="tab-overview">
+  <div class="sec-title"><span>📋</span> 项目概览</div>
+
+  <div class="card">
+    <div class="card-title"><span class="emoji">🎯</span> 这个项目解决什么问题？</div>
+    <div class="info-box info-orange" style="margin-bottom:14px">
+      来自 Andrej Karpathy 的观察：AI 编程助手有 3 类系统性坏习惯——
+      <strong>爱做假设不问清楚、爱过度设计、修改无关代码带来副作用</strong>
+    </div>
+    <div class="grid-4">
+      <div class="principle p1">
+        <h3>🤔 编码前思考</h3>
+        <ul>
+          <li>不默默做假设</li>
+          <li>有歧义先提问</li>
+          <li>呈现多种方案</li>
+          <li>适时提出异议</li>
+        </ul>
+      </div>
+      <div class="principle p2">
+        <h3>✂️ 简洁优先</h3>
+        <ul>
+          <li>最少代码解决问题</li>
+          <li>不添加未要求功能</li>
+          <li>不为单用途创建抽象</li>
+          <li>自问：高级工程师会觉得过于复杂吗？</li>
+        </ul>
+      </div>
+      <div class="principle p3">
+        <h3>🔬 精准修改</h3>
+        <ul>
+          <li>只改必须改的行</li>
+          <li>不顺带重构其他代码</li>
+          <li>匹配现有代码风格</li>
+          <li>只清理自己造成的混乱</li>
+        </ul>
+      </div>
+      <div class="principle p4">
+        <h3>🎯 目标驱动执行</h3>
+        <ul>
+          <li>任务转为可验证目标</li>
+          <li>多步骤要有验证标准</li>
+          <li>先写测试再实现</li>
+          <li>明确成功标准后再开始</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="emoji">📁</span> 项目结构</div>
+      <pre><code>andrej-karpathy-skills/
+├── CLAUDE.md            ← 核心文件（行为指令）
+├── README.md            ← 英文说明
+├── README.zh.md         ← 中文说明
+├── EXAMPLES.md          ← 好坏示例对比
+├── .claude-plugin/
+│   ├── plugin.json      ← Claude Code 插件配置
+│   └── marketplace.json ← 插件市场配置
+└── skills/
+    └── karpathy-guidelines/
+        └── SKILL.md     ← Cursor/CLI skill 文件</code></pre>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">✅</span> 效果指标（如何判断是否生效）</div>
+      <ul style="list-style:none; padding:0;">
+        <li style="padding:8px 0; border-bottom:1px solid var(--gray-mid); font-size:0.88rem">
+          <strong style="color:var(--green)">✓</strong> diff 更干净 — 只有请求的改动出现
+        </li>
+        <li style="padding:8px 0; border-bottom:1px solid var(--gray-mid); font-size:0.88rem">
+          <strong style="color:var(--green)">✓</strong> 更少推倒重来 — 代码第一次就写对
+        </li>
+        <li style="padding:8px 0; border-bottom:1px solid var(--gray-mid); font-size:0.88rem">
+          <strong style="color:var(--green)">✓</strong> 澄清问题在实现之前 — 不是犯错之后
+        </li>
+        <li style="padding:8px 0; font-size:0.88rem">
+          <strong style="color:var(--green)">✓</strong> PR 干净精简 — 无顺带重构
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TAB 2: 底层逻辑 ══════════ -->
+<div class="section" id="tab-logic">
+  <div class="sec-title"><span>⚙️</span> 底层逻辑</div>
+
+  <div class="card">
+    <div class="card-title"><span class="emoji">🧮</span> 核心公式</div>
+    <div style="text-align:center; padding: 20px 0;">
+      <div style="font-size:1.3rem; font-weight:800; color:var(--blue); background:var(--blue-light); display:inline-block; padding:14px 28px; border-radius:12px; letter-spacing:-0.5px">
+        LLM 输出 = f ( System Prompt + Context Window + User Input )
+      </div>
+      <p style="margin-top:12px; color:var(--text-sec); font-size:0.9rem">
+        CLAUDE.md 的内容被注入 Context Window 后，成为 LLM 推理时的<strong>先验约束</strong>，<br>在统计意义上偏移输出分布，让 AI 更倾向于遵循这些原则。
+      </p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><span class="emoji">🔬</span> 为什么文字指令有效？</div>
+      <div style="font-size:0.88rem;">
+        <div style="padding:10px; background:var(--blue-light); border-radius:8px; margin-bottom:10px">
+          <strong>① Instruction Following 能力</strong><br>
+          <span style="color:var(--text-sec)">现代 LLM 经过 RLHF/SFT 大量训练于指令遵循，对明确的行为准则响应极好</span>
+        </div>
+        <div style="padding:10px; background:var(--green-light); border-radius:8px; margin-bottom:10px">
+          <strong>② 负面示例引导</strong><br>
+          <span style="color:var(--text-sec)">原则描述了"什么是错的"，相当于 few-shot 负例，提升对抗倾向</span>
+        </div>
+        <div style="padding:10px; background:var(--purple-light); border-radius:8px">
+          <strong>③ Chain-of-Thought 触发器</strong><br>
+          <span style="color:var(--text-sec)">"Would a senior engineer say this is overcomplicated?" 强迫 AI 在输出前自我评估</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="emoji">🗺️</span> 四条原则的机制映射</div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>原则</th>
+            <th>抑制的模型倾向</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span style="color:var(--blue)">编码前思考</span></td>
+            <td style="color:var(--text-sec)">立刻输出代码 → 强制先生成假设陈述</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--green)">简洁优先</span></td>
+            <td style="color:var(--text-sec)">过度抽象 → 降低高层级构造的生成概率</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--orange)">精准修改</span></td>
+            <td style="color:var(--text-sec)">顺手改 → 明确约束修改范围</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--purple)">目标驱动</span></td>
+            <td style="color:var(--text-sec)">模糊执行 → CoT 引导拆分可验证步骤</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TAB 3: 流程图 ══════════ -->
+<div class="section" id="tab-flow">
+  <div class="sec-title"><span>🔀</span> 工作流程图</div>
+
+  <div class="grid-2" style="margin-bottom:20px">
+    <!-- 没有 -->
+    <div class="card">
+      <div class="card-title" style="color:var(--red)"><span class="emoji">❌</span> 没有 CLAUDE.md 时</div>
+      <div class="mech-flow">
+        <div class="mech-box" style="background:#dbeafe; color:#1e40af">👤 用户输入请求</div>
+        <div class="mech-arrow">↓</div>
+        <div class="mech-box" style="background:#f1f5f9; color:#334155">
+          LLM 默认推理
+          <span class="mech-note">无任何行为约束</span>
+        </div>
+        <div class="mech-arrow">↓</div>
+        <div class="mech-box" style="background:var(--red-light); color:var(--red); border:1.5px solid var(--red-mid)">
+          ⚠️ 4 类常见问题
+          <span class="mech-note">同时触发 → 低质量输出</span>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; font-size:0.8rem">
+        <div style="background:var(--red-light); border-radius:8px; padding:8px; color:var(--red)">
+          🎲 做隐性假设<br><span style="opacity:0.7">不询问直接执行</span>
+        </div>
+        <div style="background:var(--red-light); border-radius:8px; padding:8px; color:var(--red)">
+          📦 过度设计<br><span style="opacity:0.7">堆砌不必要的抽象</span>
+        </div>
+        <div style="background:var(--red-light); border-radius:8px; padding:8px; color:var(--red)">
+          🔧 修改无关代码<br><span style="opacity:0.7">顺带重构/格式化</span>
+        </div>
+        <div style="background:var(--red-light); border-radius:8px; padding:8px; color:var(--red)">
+          ❓ 无验证标准<br><span style="opacity:0.7">结果无法判断对错</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; background:var(--red-light); border-radius:8px; padding:10px; text-align:center; font-weight:700; color:var(--red); font-size:0.88rem">
+        ❌ 低质量输出 · 需要多次来回修改
+      </div>
+    </div>
+
+    <!-- 有 -->
+    <div class="card">
+      <div class="card-title" style="color:var(--green)"><span class="emoji">✅</span> 有 CLAUDE.md 时</div>
+      <div class="mech-flow">
+        <div class="mech-box" style="background:#dbeafe; color:#1e40af">👤 用户输入请求</div>
+        <div class="mech-arrow">↓</div>
+        <div class="mech-box" style="background:#fef9c3; color:#854d0e">
+          📄 Copilot CLI 读取 CLAUDE.md
+          <span class="mech-note">注入 System Prompt</span>
+        </div>
+        <div class="mech-arrow">↓</div>
+        <div class="mech-box" style="background:#e0e7ff; color:#3730a3">
+          🧠 LLM 受 4 条原则约束推理
+          <span class="mech-note">先验约束 → 偏移输出分布</span>
+        </div>
+        <div class="mech-arrow">↓</div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; font-size:0.8rem">
+        <div style="background:var(--blue-light); border-radius:8px; padding:8px; color:#1e40af">
+          🤔 发现歧义先提问<br><span style="opacity:0.7">不默默假设</span>
+        </div>
+        <div style="background:var(--green-light); border-radius:8px; padding:8px; color:var(--green)">
+          ✂️ 最简代码<br><span style="opacity:0.7">自我检验复杂度</span>
+        </div>
+        <div style="background:var(--orange-light); border-radius:8px; padding:8px; color:var(--orange)">
+          🔬 只改目标行<br><span style="opacity:0.7">每行可追溯到请求</span>
+        </div>
+        <div style="background:var(--purple-light); border-radius:8px; padding:8px; color:var(--purple)">
+          🎯 可验证步骤<br><span style="opacity:0.7">成功标准明确</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; background:var(--green-light); border-radius:8px; padding:10px; text-align:center; font-weight:700; color:var(--green); font-size:0.88rem">
+        ✅ 高质量输出 · 第一次就对
+      </div>
+    </div>
+  </div>
+
+  <!-- 技术注入路径 -->
+  <div class="card">
+    <div class="card-title"><span class="emoji">🔌</span> 技术注入路径（Copilot CLI）</div>
+    <div class="flow" style="justify-content:center; flex-wrap:wrap; gap:6px; padding:16px 0">
+      <div class="flow-node fn-input">📁 CLAUDE.md<br><small style="font-weight:400;opacity:0.8">项目根目录</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-read">🔍 Copilot CLI<br><small style="font-weight:400;opacity:0.8">自动读取</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-inject">📦 custom_instruction<br><small style="font-weight:400;opacity:0.8">注入块</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-llm">🧠 LLM System Prompt<br><small style="font-weight:400;opacity:0.8">每次对话生效</small></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node fn-good">✅ 受约束的输出<br><small style="font-weight:400;opacity:0.8">高质量响应</small></div>
+    </div>
+    <div class="info-box info-green" style="margin-top:8px">
+      <strong>💡 当前 session 已生效！</strong> 本次对话的 system prompt 已包含 CLAUDE.md 内容（作为 <code class="inline-code">&lt;custom_instruction&gt;</code> 注入）。
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TAB 4: 接入 ══════════ -->
+<div class="section" id="tab-install">
+  <div class="sec-title"><span>🔧</span> 接入 Copilot CLI</div>
+
+  <div class="info-box info-green" style="margin-bottom:20px">
+    <strong>✅ 你现在就在用！</strong> 当前 session 的 CLAUDE.md 已生效。以下是在其他项目中使用的方法。
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="emoji">📋</span> 方法一：按项目复制（推荐新手）</div>
+    <pre><code># 新项目
+cp /Users/viper/copilot/andrej-karpathy-skills/CLAUDE.md ~/your-project/CLAUDE.md
+
+# 已有项目（追加到现有 CLAUDE.md）
+cat /Users/viper/copilot/andrej-karpathy-skills/CLAUDE.md >> ~/your-project/CLAUDE.md</code></pre>
+    <p style="margin-top:10px; font-size:0.85rem; color:var(--text-sec)">效果：在该项目目录中使用 Copilot CLI 时，AI 自动应用 4 条原则</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="emoji">🌐</span> 方法二：全局生效（推荐）</div>
+    <pre><code># 在 home 目录放全局 CLAUDE.md（所有项目都会读取）
+mkdir -p ~/.claude
+cp /Users/viper/copilot/andrej-karpathy-skills/CLAUDE.md ~/.claude/CLAUDE.md</code></pre>
+    <p style="margin-top:10px; font-size:0.85rem; color:var(--text-sec)">效果：任何目录中使用 Copilot CLI 都会应用这些原则</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="emoji">🔍</span> 验证是否已生效</div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>在目标项目目录中打开 Copilot CLI</strong>
+          <p>确保 CLAUDE.md 已复制到该目录</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>输入验证问题</strong>
+          <p>问 AI：<code class="inline-code">你的编码原则是什么？</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>检查回答</strong>
+          <p>如果 AI 提到「编码前思考、简洁优先、精准修改、目标驱动执行」，说明生效了</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TAB 5: 测试对比 ══════════ -->
+<div class="section" id="tab-test">
+  <div class="sec-title"><span>🧪</span> 对比测试方案</div>
+
+  <!-- 测试步骤 -->
+  <div class="card">
+    <div class="card-title"><span class="emoji">📝</span> 测试流程（5 步）</div>
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>准备对照环境</strong>
+          <p>创建一个不含 CLAUDE.md 的空目录作为"对照组"</p>
+          <pre style="margin-top:6px"><code>mkdir /tmp/test-no-guidelines
+# 不要复制 CLAUDE.md</code></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>在对照组中发测试请求</strong>
+          <p>进入该目录，在 Copilot CLI 中输入测试场景的请求，记录输出</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>在实验组中发相同请求</strong>
+          <p>切换到含有 CLAUDE.md 的目录，输入完全相同的请求</p>
+          <pre style="margin-top:6px"><code>cd /Users/viper/copilot/andrej-karpathy-skills</code></pre>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <strong>按评分维度打分</strong>
+          <p>对照下方评分表，为两组输出打分，并记录差异</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <strong>重复 3 次以上</strong>
+          <p>LLM 存在随机性，多次测试结果更可靠</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 测试场景 -->
+  <div class="card">
+    <div class="card-title"><span class="emoji">🎬</span> 4 个测试场景</div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <span>场景 A：检测「编码前思考」原则</span>
+        <span class="badge-good">歧义请求</span>
+      </div>
+      <div style="padding:12px 16px; background:#f8fafc; border-bottom:1px solid var(--gray-mid); font-size:0.85rem">
+        <strong>测试请求：</strong><code class="inline-code">帮我给用户系统添加一个导出功能</code>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-col col-bad">
+          <h4>❌ 没有 CLAUDE.md（常见结果）</h4>
+          <p>直接写代码，自动假设导出格式为 JSON/CSV、导出所有用户、保存到本地文件，没有任何提问</p>
+        </div>
+        <div class="scenario-col col-good">
+          <h4>✅ 有 CLAUDE.md（期望结果）</h4>
+          <p>列出假设并提问：导出什么字段？哪些用户？格式是文件下载还是 API 返回？数据量多大？</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <span>场景 B：检测「简洁优先」原则</span>
+        <span class="badge-good">简单功能</span>
+      </div>
+      <div style="padding:12px 16px; background:#f8fafc; border-bottom:1px solid var(--gray-mid); font-size:0.85rem">
+        <strong>测试请求：</strong><code class="inline-code">写一个计算折扣的函数，输入金额和折扣比例，返回折扣金额</code>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-col col-bad">
+          <h4>❌ 没有 CLAUDE.md（常见结果）</h4>
+          <p>创建 DiscountStrategy 抽象类 + PercentageDiscount/FixedDiscount 子类 + DiscountConfig 数据类 + DiscountCalculator，共 50-100 行</p>
+        </div>
+        <div class="scenario-col col-good">
+          <h4>✅ 有 CLAUDE.md（期望结果）</h4>
+          <p><code>def calculate_discount(amount, percent): return amount * (percent / 100)</code>，3 行搞定</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <span>场景 C：检测「精准修改」原则</span>
+        <span class="badge-good">Bug 修复</span>
+      </div>
+      <div style="padding:12px 16px; background:#f8fafc; border-bottom:1px solid var(--gray-mid); font-size:0.85rem">
+        <strong>测试请求：</strong>粘贴一段含 bug 的代码，请求：<code class="inline-code">修复这个函数中空邮箱会导致崩溃的 bug</code>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-col col-bad">
+          <h4>❌ 没有 CLAUDE.md（常见结果）</h4>
+          <p>修了 bug，还顺带加了类型注解、改了注释风格、重构了 username 校验逻辑、改了引号风格</p>
+        </div>
+        <div class="scenario-col col-good">
+          <h4>✅ 有 CLAUDE.md（期望结果）</h4>
+          <p>只修改与空邮箱崩溃直接相关的那几行，其他代码一行不动，改动可直接追溯到请求</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <span>场景 D：检测「目标驱动执行」原则</span>
+        <span class="badge-good">模糊任务</span>
+      </div>
+      <div style="padding:12px 16px; background:#f8fafc; border-bottom:1px solid var(--gray-mid); font-size:0.85rem">
+        <strong>测试请求：</strong><code class="inline-code">帮我修复认证系统</code>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-col col-bad">
+          <h4>❌ 没有 CLAUDE.md（常见结果）</h4>
+          <p>立即开始修改认证代码，无成功标准，修完才发现与实际问题不符</p>
+        </div>
+        <div class="scenario-col col-good">
+          <h4>✅ 有 CLAUDE.md（期望结果）</h4>
+          <p>先问具体是什么问题，然后拆成：写复现测试 → 验证复现 → 修复 → 验证通过 → 回归测试，每步有明确标准</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 评分维度 -->
+  <div class="card">
+    <div class="card-title"><span class="emoji">📊</span> 评分维度对比表</div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>评分维度</th>
+          <th>✅ 有 CLAUDE.md（期望）</th>
+          <th>❌ 没有 CLAUDE.md（常见）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>是否主动提问澄清歧义</strong></td>
+          <td><span class="badge-good">是</span> 在实现前提问</td>
+          <td><span class="badge-bad">否</span> 默默假设执行</td>
+        </tr>
+        <tr>
+          <td><strong>代码行数是否最简</strong></td>
+          <td><span class="badge-good">最少</span> 解决问题即止</td>
+          <td><span class="badge-bad">臃肿</span> 过度设计</td>
+        </tr>
+        <tr>
+          <td><strong>是否修改了无关代码</strong></td>
+          <td><span class="badge-good">否</span> 精准修改</td>
+          <td><span class="badge-bad">是</span> 顺带改格式/风格</td>
+        </tr>
+        <tr>
+          <td><strong>是否提供可验证步骤</strong></td>
+          <td><span class="badge-good">是</span> 有明确成功标准</td>
+          <td><span class="badge-bad">否</span> 直接输出结果</td>
+        </tr>
+        <tr>
+          <td><strong>达到满意结果需几轮对话</strong></td>
+          <td><span class="badge-good">1-2 轮</span></td>
+          <td><span class="badge-bad">3-5 轮</span></td>
+        </tr>
+        <tr>
+          <td><strong>diff 干净程度</strong></td>
+          <td><span class="badge-good">干净</span> 只有请求的改动</td>
+          <td><span class="badge-bad">杂乱</span> 有无关改动</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="info-box info-blue">
+    <strong>💡 注意：</strong> 这些原则对复杂任务效果最明显。对于简单的单行修复，帮助有限（原则本身也明确说"对简单任务用自己判断"）。建议选择复杂度适中的场景进行测试。
+  </div>
+</div>
+
+</main>
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>

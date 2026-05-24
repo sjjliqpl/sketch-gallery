@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CodeGraph 架构图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f0f4f8;
+    padding: 32px;
+    color: #1a202c;
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #2d3748;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 32px;
+  }
+
+  /* ── Layout ── */
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* ── Arrow connectors ── */
+  .arrow-down {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    position: relative;
+  }
+  .arrow-down::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 28px;
+    background: #a0aec0;
+  }
+  .arrow-down .arrow-label {
+    position: absolute;
+    left: calc(50% + 8px);
+    font-size: 11px;
+    color: #718096;
+    white-space: nowrap;
+  }
+  .arrow-tip {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid #a0aec0;
+  }
+
+  /* ── Layer boxes ── */
+  .layer {
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+  }
+  .layer-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  /* Layer 1 – Input */
+  .layer-input {
+    background: #ebf8ff;
+    border: 2px solid #bee3f8;
+  }
+  .layer-input .layer-title { color: #2b6cb0; }
+
+  /* Layer 2 – Extraction */
+  .layer-extraction {
+    background: #fefce8;
+    border: 2px solid #fde68a;
+  }
+  .layer-extraction .layer-title { color: #92400e; }
+
+  /* Layer 3 – Storage */
+  .layer-storage {
+    background: #f0fff4;
+    border: 2px solid #9ae6b4;
+  }
+  .layer-storage .layer-title { color: #276749; }
+
+  /* Layer 4 – Query */
+  .layer-query {
+    background: #faf5ff;
+    border: 2px solid #d6bcfa;
+  }
+  .layer-query .layer-title { color: #553c9a; }
+
+  /* Layer 5 – MCP */
+  .layer-mcp {
+    background: #fff5f5;
+    border: 2px solid #feb2b2;
+  }
+  .layer-mcp .layer-title { color: #9b2c2c; }
+
+  /* Layer 6 – Agents */
+  .layer-agents {
+    background: #fffaf0;
+    border: 2px solid #fbd38d;
+  }
+  .layer-agents .layer-title { color: #7b341e; }
+
+  /* ── Card grid inside layers ── */
+  .card-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 120px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    border: 1px solid rgba(0,0,0,.06);
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #2d3748;
+  }
+  .card-desc {
+    font-size: 11px;
+    color: #718096;
+    line-height: 1.5;
+  }
+  .card-code {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 10px;
+    background: #f7fafc;
+    border-radius: 4px;
+    padding: 2px 5px;
+    color: #4a5568;
+    display: inline-block;
+    margin-top: 3px;
+  }
+
+  /* ── Tag pills ── */
+  .tag {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 600;
+    margin: 2px 2px 0 0;
+  }
+  .tag-blue { background: #bee3f8; color: #2b6cb0; }
+  .tag-green { background: #c6f6d5; color: #276749; }
+  .tag-purple { background: #e9d8fd; color: #553c9a; }
+  .tag-orange { background: #feebc8; color: #7b341e; }
+  .tag-red { background: #fed7d7; color: #9b2c2c; }
+  .tag-gray { background: #e2e8f0; color: #4a5568; }
+
+  /* ── Agent pills ── */
+  .agent-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .agent-pill {
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid transparent;
+  }
+  .agent-check { color: #48bb78; }
+  .agent-warn  { color: #ed8936; }
+
+  .agent-claude   { background: #e9d8fd; border-color: #b794f4; color: #44337a; }
+  .agent-cursor   { background: #bee3f8; border-color: #63b3ed; color: #2c5282; }
+  .agent-codex    { background: #fefce8; border-color: #f6e05e; color: #744210; }
+  .agent-opencode { background: #c6f6d5; border-color: #68d391; color: #22543d; }
+  .agent-hermes   { background: #fed7d7; border-color: #fc8181; color: #742a2a; }
+  .agent-copilot  { background: #fff0f0; border-color: #fc6060; color: #742a2a; border-style: dashed; }
+
+  .agent-pill .config-path {
+    font-size: 9px;
+    font-family: monospace;
+    opacity: 0.7;
+    font-weight: 400;
+  }
+
+  /* ── Special highlight box ── */
+  .highlight-box {
+    background: #fffbeb;
+    border: 2px dashed #f6ad55;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #7b341e;
+  }
+  .highlight-box strong { color: #c05621; }
+
+  /* ── DB table viz ── */
+  .db-tables {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .db-table {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,.1);
+    flex: 1;
+    min-width: 200px;
+    border: 1px solid #c6f6d5;
+  }
+  .db-table-header {
+    background: #276749;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    font-family: monospace;
+  }
+  .db-table-row {
+    font-size: 10px;
+    padding: 4px 12px;
+    border-bottom: 1px solid #f0fff4;
+    font-family: monospace;
+    color: #2d3748;
+    display: flex;
+    gap: 8px;
+  }
+  .db-table-row .col-kind { color: #276749; font-weight: 600; flex: 1; }
+  .db-table-row .col-name { flex: 2; }
+  .db-table-row .col-file { color: #a0aec0; flex: 2; }
+
+  /* ── MCP tools ── */
+  .mcp-tools {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mcp-tool {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 140px;
+    border-left: 4px solid #fc8181;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .mcp-tool-name {
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9b2c2c;
+    margin-bottom: 4px;
+  }
+  .mcp-tool-desc {
+    font-size: 10px;
+    color: #718096;
+    line-height: 1.5;
+  }
+
+  /* ── Copilot manual config ── */
+  .config-block {
+    background: #1a202c;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 11px;
+    color: #e2e8f0;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+  .config-block .key { color: #9decf9; }
+  .config-block .val { color: #fbb6ce; }
+  .config-block .str { color: #9ae6b4; }
+  .config-block .comment { color: #718096; font-style: italic; }
+
+  /* ── Stats bar ── */
+  .stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .stat {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 16px;
+    text-align: center;
+    flex: 1;
+    min-width: 100px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  .stat-num { font-size: 22px; font-weight: 800; color: #2d3748; }
+  .stat-label { font-size: 10px; color: #718096; margin-top: 2px; }
+
+  /* ── Usage flow ── */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .flow-step {
+    background: white;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    text-align: center;
+  }
+  .flow-arrow {
+    color: #a0aec0;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #4a5568;
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+
+<h1>CodeGraph 架构图</h1>
+<p class="subtitle">本地代码智能知识图谱 · v0.9.4 · <a href="https://github.com/colbymchenry/codegraph" style="color:#4299e1">colbymchenry/codegraph</a></p>
+
+<div class="diagram">
+
+  <!-- ═══ LAYER 1: INPUT ═══ -->
+  <div class="layer layer-input">
+    <div class="layer-title">① 输入 — 你的代码库</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">19+ 编程语言</div>
+        <div class="card-desc">
+          <span class="tag tag-blue">TypeScript</span>
+          <span class="tag tag-blue">JavaScript</span>
+          <span class="tag tag-blue">Python</span>
+          <span class="tag tag-blue">Go</span>
+          <span class="tag tag-blue">Rust</span>
+          <span class="tag tag-blue">Java</span>
+          <span class="tag tag-blue">C#</span>
+          <span class="tag tag-blue">PHP</span>
+          <span class="tag tag-blue">Ruby</span>
+          <span class="tag tag-blue">Swift</span>
+          <span class="tag tag-blue">Kotlin</span>
+          <span class="tag tag-blue">Dart</span>
+          <span class="tag tag-blue">Lua</span>
+          <span class="tag tag-blue">C/C++</span>
+          <span class="tag tag-blue">Svelte</span>
+          <span class="tag tag-blue">Delphi</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">14 个 Web 框架</div>
+        <div class="card-desc">
+          <span class="tag tag-orange">Django</span>
+          <span class="tag tag-orange">Flask</span>
+          <span class="tag tag-orange">FastAPI</span>
+          <span class="tag tag-orange">Express</span>
+          <span class="tag tag-orange">Laravel</span>
+          <span class="tag tag-orange">Rails</span>
+          <span class="tag tag-orange">Spring</span>
+          <span class="tag tag-orange">Gin</span>
+          <span class="tag tag-orange">Axum</span>
+          <span class="tag tag-orange">ASP.NET</span>
+          <span class="tag tag-orange">React Router</span>
+          <span class="tag tag-orange">SvelteKit</span>
+          自动识别路由→handler
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down">
+    <div style="width:2px;height:32px;background:#a0aec0;position:relative;">
+      <div style="position:absolute;bottom:-7px;left:-5px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #a0aec0;"></div>
+    </div>
+    <div class="arrow-label">codegraph index</div>
+  </div>
+
+  <!-- ═══ LAYER 2: EXTRACTION ═══ -->
+  <div class="layer layer-extraction">
+    <div class="layer-title">② 解析引擎 — tree-sitter (src/extraction/)</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🧵 parse-worker.ts</div>
+        <div class="card-desc">Worker Thread 隔离重型 WASM 解析，不阻塞主线程</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📝 Language Extractors</div>
+        <div class="card-desc">
+          每语言一个文件 (languages/*.ts)<br>
+          提取：class / function / method / interface / struct / enum / route / import / export ...
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔗 ReferenceResolver</div>
+        <div class="card-desc">
+          解析 import/require/use<br>
+          匹配调用链 → 建立 calls / references 边<br>
+          支持 tsconfig paths + Cargo workspace
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🗺️ Framework Detector</div>
+        <div class="card-desc">
+          识别路由文件<br>
+          URL pattern → handler<br>
+          发出 <span class="card-code">route</span> 节点 + <span class="card-code">references</span> 边
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down">
+    <div style="width:2px;height:32px;background:#a0aec0;position:relative;">
+      <div style="position:absolute;bottom:-7px;left:-5px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #a0aec0;"></div>
+    </div>
+    <div class="arrow-label">写入 SQLite</div>
+  </div>
+
+  <!-- ═══ LAYER 3: STORAGE ═══ -->
+  <div class="layer layer-storage">
+    <div class="layer-title">③ 知识图谱存储 — .codegraph/database.db (SQLite + FTS5)</div>
+
+    <div class="db-tables">
+      <div class="db-table">
+        <div class="db-table-header">nodes 表（所有符号）</div>
+        <div class="db-table-row">
+          <span class="col-kind">class</span>
+          <span class="col-name">UserService</span>
+          <span class="col-file">src/user.ts:5</span>
+        </div>
+        <div class="db-table-row">
+          <span class="col-kind">method</span>
+          <span class="col-name">findById</span>
+          <span class="col-file">src/user.ts:12</span>
+        </div>
+        <div class="db-table-row">
+          <span class="col-kind">route</span>
+          <span class="col-name">GET /users/:id</span>
+          <span class="col-file">routes/api.ts</span>
+        </div>
+        <div class="db-table-row" style="color:#a0aec0;">
+          <span class="col-kind">...</span>
+          <span class="col-name">function / interface</span>
+          <span class="col-file">struct / enum ...</span>
+        </div>
+      </div>
+
+      <div class="db-table">
+        <div class="db-table-header">edges 表（关系图）</div>
+        <div class="db-table-row">
+          <span class="col-kind">contains</span>
+          <span class="col-name" style="color:#2d3748;">UserService → findById</span>
+        </div>
+        <div class="db-table-row">
+          <span class="col-kind">calls</span>
+          <span class="col-name" style="color:#2d3748;">findById → DB.query</span>
+        </div>
+        <div class="db-table-row">
+          <span class="col-kind">references</span>
+          <span class="col-name" style="color:#2d3748;">GET /users/:id → findById</span>
+        </div>
+        <div class="db-table-row" style="color:#a0aec0;">
+          <span class="col-kind">...</span>
+          <span class="col-name">imports / extends / implements ...</span>
+        </div>
+      </div>
+
+      <div class="db-table">
+        <div class="db-table-header">files 表 + FTS5</div>
+        <div class="db-table-row" style="flex-direction:column;gap:4px;">
+          <div style="font-size:10px;color:#276749;">files: 路径 + hash（增量更新判断）</div>
+          <div style="font-size:10px;color:#276749;">FTS5: 所有符号名全文检索（毫秒级）</div>
+        </div>
+        <div class="db-table-row" style="font-size:10px;border:none;">
+          <span style="color:#a0aec0;">FileWatcher: FSEvents / inotify / RDCW<br>文件变化 → debounce → 仅解析变化文件<br>→ 自动增量更新 DB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down">
+    <div style="width:2px;height:32px;background:#a0aec0;position:relative;">
+      <div style="position:absolute;bottom:-7px;left:-5px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #a0aec0;"></div>
+    </div>
+    <div class="arrow-label">查询</div>
+  </div>
+
+  <!-- ═══ LAYER 4: QUERY ═══ -->
+  <div class="layer layer-query">
+    <div class="layer-title">④ 查询引擎 — src/graph/ + src/context/</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🕸️ GraphTraverser</div>
+        <div class="card-desc">
+          BFS / DFS 遍历图<br>
+          调用链追踪（callers/callees）<br>
+          影响半径计算（改这里影响哪里）
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔍 GraphQueryManager</div>
+        <div class="card-desc">
+          高层查询封装<br>
+          <span class="card-code">getCallers(symbol)</span><br>
+          <span class="card-code">getImpactRadius()</span><br>
+          <span class="card-code">searchNodes(query)</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📄 ContextBuilder</div>
+        <div class="card-desc">
+          把查询结果格式化成<br>
+          AI 可读的 Markdown / JSON<br>
+          含符号定义 + 代码片段
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down">
+    <div style="width:2px;height:32px;background:#a0aec0;position:relative;">
+      <div style="position:absolute;bottom:-7px;left:-5px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #a0aec0;"></div>
+    </div>
+    <div class="arrow-label">MCP 协议（stdio JSON-RPC）</div>
+  </div>
+
+  <!-- ═══ LAYER 5: MCP ═══ -->
+  <div class="layer layer-mcp">
+    <div class="layer-title">⑤ MCP Server 接口层 — codegraph serve --mcp</div>
+    <div class="mcp-tools">
+      <div class="mcp-tool">
+        <div class="mcp-tool-name">codegraph_context</div>
+        <div class="mcp-tool-desc">入口点 + 关联符号<br>最常用，先调这个</div>
+      </div>
+      <div class="mcp-tool">
+        <div class="mcp-tool-name">codegraph_explore</div>
+        <div class="mcp-tool-desc">深度符号搜索<br>+ 代码片段内容</div>
+      </div>
+      <div class="mcp-tool">
+        <div class="mcp-tool-name">codegraph_node</div>
+        <div class="mcp-tool-desc">单节点详情<br>含签名/代码体</div>
+      </div>
+      <div class="mcp-tool">
+        <div class="mcp-tool-name">codegraph_callers</div>
+        <div class="mcp-tool-desc">谁调用了<br>这个函数/方法</div>
+      </div>
+      <div class="mcp-tool">
+        <div class="mcp-tool-name">codegraph_impact</div>
+        <div class="mcp-tool-desc">修改这里<br>会影响什么</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrow -->
+  <div class="arrow-down">
+    <div style="width:2px;height:32px;background:#a0aec0;position:relative;">
+      <div style="position:absolute;bottom:-7px;left:-5px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #a0aec0;"></div>
+    </div>
+    <div class="arrow-label">Agent 通过 MCP 配置文件自动启动</div>
+  </div>
+
+  <!-- ═══ LAYER 6: AGENTS ═══ -->
+  <div class="layer layer-agents">
+    <div class="layer-title">⑥ AI Agent 接入层 — codegraph install 自动配置</div>
+    <div class="agent-row">
+      <div class="agent-pill agent-claude">
+        <span class="agent-check">✅</span>
+        Claude Code
+        <span class="config-path">~/.claude.json</span>
+      </div>
+      <div class="agent-pill agent-cursor">
+        <span class="agent-check">✅</span>
+        Cursor
+        <span class="config-path">.cursor/mcp.json</span>
+      </div>
+      <div class="agent-pill agent-codex">
+        <span class="agent-check">✅</span>
+        Codex CLI
+        <span class="config-path">~/.codex/config.toml</span>
+      </div>
+      <div class="agent-pill agent-opencode">
+        <span class="agent-check">✅</span>
+        opencode
+        <span class="config-path">opencode.jsonc</span>
+      </div>
+      <div class="agent-pill agent-hermes">
+        <span class="agent-check">✅</span>
+        Hermes Agent
+        <span class="config-path">专属配置</span>
+      </div>
+      <div class="agent-pill agent-copilot">
+        <span class="agent-warn">🔶</span>
+        GitHub Copilot CLI
+        <span class="config-path">~/.copilot/mcp-config.json</span>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <strong>🔑 关键发现：GitHub Copilot CLI 完全支持 MCP！</strong><br>
+      <code style="background:#ffe;padding:2px 6px;border-radius:4px;">~/.copilot/mcp-config.json</code> 格式与 Claude Code 几乎相同。
+      现在就能手动配置，或通过 <code>/mcp add</code> 交互式添加。
+      <strong>只需在 CodeGraph 项目新增 <code>targets/copilot.ts</code> 即可官方支持。</strong>
+
+      <div class="config-block" style="margin-top:10px;">
+        <span class="comment">// ~/.copilot/mcp-config.json — 添加这段：</span><br>
+        {<br>
+        &nbsp;&nbsp;<span class="key">"mcpServers"</span>: {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"codegraph"</span>: {<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"type"</span>: <span class="str">"local"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"command"</span>: <span class="str">"codegraph"</span>,<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"args"</span>: [<span class="str">"serve"</span>, <span class="str">"--mcp"</span>, <span class="str">"--path"</span>, <span class="str">"/你的项目路径"</span>],<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"tools"</span>: [<span class="str">"*"</span>],<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="key">"source"</span>: <span class="str">"user"</span><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+        &nbsp;&nbsp;}<br>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION: USAGE FLOW ═══ -->
+  <div style="margin-top: 32px; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08);">
+    <div style="font-size:13px;font-weight:700;color:#2d3748;margin-bottom:12px;">🚀 典型使用流程（配置好 MCP 后）</div>
+    <div class="flow">
+      <div class="flow-step" style="background:#ebf8ff;">用户提问<br><span style="color:#4a5568;font-size:10px;">UserService 怎么工作的？</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#fefce8;">Agent 调用<br><span style="color:#4a5568;font-size:10px;font-family:monospace;">codegraph_context</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#f0fff4;">图谱查询<br><span style="color:#4a5568;font-size:10px;">毫秒级返回</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#faf5ff;">Agent 调用<br><span style="color:#4a5568;font-size:10px;font-family:monospace;">codegraph_explore</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:#fff5f5;">直接回答<br><span style="color:#4a5568;font-size:10px;">无需扫描文件</span></div>
+    </div>
+    <div style="font-size:11px;color:#718096;margin-top:10px;">
+      对比：不用 CodeGraph 时，Agent 需要多次 grep → find → Read 文件 → spawn 子 Agent → 才能找到答案（慢 49%，贵 35%）
+    </div>
+  </div>
+
+  <!-- ═══ SECTION: STATS ═══ -->
+  <div style="margin-top: 20px; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08);">
+    <div style="font-size:13px;font-weight:700;color:#2d3748;margin-bottom:12px;">📊 基准测试成果（7 个真实开源项目平均）</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num" style="color:#e53e3e;">-35%</div>
+        <div class="stat-label">💰 费用</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#d69e2e;">-59%</div>
+        <div class="stat-label">📊 Token 消耗</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#38a169;">-49%</div>
+        <div class="stat-label">⚡ 耗时</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:#3182ce;">-70%</div>
+        <div class="stat-label">🔧 工具调用次数</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION: HOW TO USE ═══ -->
+  <div style="margin-top: 20px; background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08);">
+    <div style="font-size:13px;font-weight:700;color:#2d3748;margin-bottom:12px;">⚙️ 自己动手上手步骤</div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:200px;background:#f7fafc;border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:#553c9a;margin-bottom:6px;">第 1 步：安装</div>
+        <div class="config-block" style="font-size:10px;padding:8px 12px;">
+          <span style="color:#9ae6b4;">npm</span> i -g @colbymchenry/codegraph<br>
+          <span class="comment"># 或无 Node 环境：</span><br>
+          curl -fsSL install.sh | sh
+        </div>
+      </div>
+      <div style="flex:1;min-width:200px;background:#f7fafc;border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:#276749;margin-bottom:6px;">第 2 步：建立索引</div>
+        <div class="config-block" style="font-size:10px;padding:8px 12px;">
+          cd your-project<br>
+          <span style="color:#9ae6b4;">codegraph</span> init -i<br>
+          <span style="color:#9ae6b4;">codegraph</span> status
+        </div>
+      </div>
+      <div style="flex:1;min-width:200px;background:#f7fafc;border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:#9b2c2c;margin-bottom:6px;">第 3 步：配置 Copilot CLI</div>
+        <div class="config-block" style="font-size:10px;padding:8px 12px;">
+          <span class="comment"># 方法 A（推荐）：</span><br>
+          在 Copilot CLI 中输入：<br>
+          <span style="color:#fbb6ce;">/mcp add</span><br><br>
+          <span class="comment"># 方法 B：直接编辑</span><br>
+          ~/.copilot/mcp-config.json
+        </div>
+      </div>
+      <div style="flex:1;min-width:200px;background:#f7fafc;border-radius:8px;padding:12px;">
+        <div style="font-size:11px;font-weight:700;color:#2b6cb0;margin-bottom:6px;">第 4 步：使用</div>
+        <div class="config-block" style="font-size:10px;padding:8px 12px;">
+          <span style="color:#9ae6b4;">codegraph</span> context "MyClass"<br>
+          <span style="color:#9ae6b4;">codegraph</span> query "findUser"<br>
+          <span style="color:#9ae6b4;">codegraph</span> affected "file.ts"<br>
+          <span class="comment"># 或让 AI Agent 自动调用</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#bee3f8;border:2px solid #63b3ed;"></div>输入层</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fefce8;border:2px solid #f6e05e;"></div>解析引擎</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f0fff4;border:2px solid #9ae6b4;"></div>存储层</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#faf5ff;border:2px solid #d6bcfa;"></div>查询引擎</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fff5f5;border:2px solid #feb2b2;"></div>MCP 接口</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fffaf0;border:2px solid #fbd38d;"></div>Agent 接入</div>
+</div>
+
+</body>
+</html>
