@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>投标文件自动生成系统 — 草图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #222; font-size: 14px; }
+  .header { background: #fff; border-bottom: 1px solid #ccc; padding: 12px 20px; display: flex; align-items: center; gap: 12px; }
+  .header h1 { font-size: 16px; font-weight: 600; }
+  .badge { font-size: 11px; background: #eee; border: 1px solid #ccc; padding: 2px 8px; border-radius: 3px; }
+  .layout { display: grid; grid-template-columns: 220px 1fr 280px; height: calc(100vh - 45px); }
+
+  /* LEFT: Steps */
+  .steps { background: #fff; border-right: 1px solid #ccc; padding: 16px 12px; }
+  .steps h3 { font-size: 11px; text-transform: uppercase; color: #999; letter-spacing: .5px; margin-bottom: 12px; }
+  .step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 8px; border-radius: 4px; margin-bottom: 4px; cursor: pointer; }
+  .step.active { background: #f0f0f0; }
+  .step.done .circle { background: #333; color: #fff; border-color: #333; }
+  .step.active .circle { border-color: #333; }
+  .circle { width: 22px; height: 22px; border: 1.5px solid #ccc; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .step-label { font-size: 13px; }
+  .step-sub { font-size: 11px; color: #888; margin-top: 2px; }
+
+  /* CENTER: Main */
+  .main { padding: 20px 24px; overflow-y: auto; }
+  .section-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .section-sub { font-size: 12px; color: #777; margin-bottom: 16px; }
+
+  /* Upload zone */
+  .upload-zone { border: 1.5px dashed #bbb; border-radius: 6px; padding: 30px; text-align: center; color: #888; margin-bottom: 20px; }
+  .upload-zone .icon { font-size: 28px; margin-bottom: 8px; }
+  .upload-zone p { font-size: 13px; }
+  .upload-zone .hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+  /* Analysis results */
+  .toc-block { background: #fff; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 12px; }
+  .toc-header { padding: 10px 14px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between; }
+  .toc-header .label { font-size: 13px; font-weight: 500; }
+  .toc-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+  .tag-static { background: #e8f4e8; color: #2a7a2a; border: 1px solid #b8ddb8; }
+  .tag-select { background: #e8eef8; color: #1a4a9a; border: 1px solid #b8cce8; }
+  .tag-gen { background: #fef4e0; color: #8a5a00; border: 1px solid #f0d890; }
+  .toc-body { padding: 10px 14px; }
+  .field-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .field-row:last-child { border-bottom: none; }
+  .field-name { width: 140px; font-size: 12px; color: #555; flex-shrink: 0; }
+  .field-value { flex: 1; font-size: 12px; }
+  .field-status { font-size: 11px; color: #888; }
+  .status-ok { color: #2a7a2a; }
+  .status-missing { color: #c0392b; }
+  .status-ai { color: #8a5a00; }
+
+  /* Score section */
+  .score-bar-wrap { margin-bottom: 10px; }
+  .score-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .score-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+  .score-fill { height: 100%; background: #333; border-radius: 4px; }
+
+  /* RIGHT: Validation panel */
+  .panel { background: #fff; border-left: 1px solid #ccc; padding: 16px; overflow-y: auto; }
+  .panel h3 { font-size: 12px; text-transform: uppercase; color: #999; letter-spacing: .5px; margin-bottom: 14px; }
+  .check-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 12px; }
+  .check-item:last-child { border-bottom: none; }
+  .check-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+  .check-text { color: #444; }
+  .check-warn { color: #c0392b; }
+  .check-ok { color: #2a7a2a; }
+
+  .btn { display: inline-block; padding: 8px 16px; border: 1.5px solid #333; border-radius: 4px; font-size: 13px; cursor: pointer; }
+  .btn-primary { background: #333; color: #fff; }
+  .btn-ghost { background: transparent; color: #333; margin-right: 8px; }
+
+  .divider { border: none; border-top: 1px dashed #ccc; margin: 16px 0; }
+
+  /* Score total */
+  .score-total { text-align: center; padding: 14px; background: #f9f9f9; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 16px; }
+  .score-total .num { font-size: 32px; font-weight: 700; }
+  .score-total .label { font-size: 11px; color: #888; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>投标文件自动生成系统</h1>
+  <span class="badge">草图 · 概念验证</span>
+  <!-- Design note: header stays minimal — just product name + stage indicator -->
+</div>
+
+<div class="layout">
+
+  <!-- LEFT: Step progress -->
+  <!-- Design note: linear flow forces users through validation steps in order -->
+  <div class="steps">
+    <h3>处理步骤</h3>
+
+    <div class="step done">
+      <div class="circle">✓</div>
+      <div>
+        <div class="step-label">上传招标文件</div>
+        <div class="step-sub">XX项目招标书.docx</div>
+      </div>
+    </div>
+
+    <div class="step done">
+      <div class="circle">✓</div>
+      <div>
+        <div class="step-label">目录解析 &amp; 分类</div>
+        <div class="step-sub">23个章节 · 3类内容</div>
+      </div>
+    </div>
+
+    <div class="step active">
+      <div class="circle">3</div>
+      <div>
+        <div class="step-label">知识库匹配 &amp; 生成</div>
+        <div class="step-sub">进行中...</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="circle">4</div>
+      <div>
+        <div class="step-label">人工审核 &amp; 修改</div>
+        <div class="step-sub">等待</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="circle">5</div>
+      <div>
+        <div class="step-label">完整性验证</div>
+        <div class="step-sub">等待</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="circle">6</div>
+      <div>
+        <div class="step-label">得分预估 &amp; 优化</div>
+        <div class="step-sub">等待</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="circle">7</div>
+      <div>
+        <div class="step-label">导出投标文件</div>
+        <div class="step-sub">等待</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: Main content -->
+  <div class="main">
+    <div class="section-title">知识库匹配 &amp; 内容生成</div>
+    <div class="section-sub">共23个章节 · 8项静态内容 · 6项选择内容 · 9项生成内容</div>
+
+    <!-- Static content block -->
+    <div class="toc-block">
+      <div class="toc-header">
+        <span class="label">📋 静态内容（自动填充）</span>
+        <span class="toc-tag tag-static">8项</span>
+      </div>
+      <div class="toc-body">
+        <div class="field-row">
+          <span class="field-name">投标人名称</span>
+          <span class="field-value">XX建设工程有限公司</span>
+          <span class="field-status status-ok">✓ 已填充</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">法定代表人</span>
+          <span class="field-value">张三</span>
+          <span class="field-status status-ok">✓ 已填充</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">营业执照副本</span>
+          <span class="field-value">执照.pdf</span>
+          <span class="field-status status-ok">✓ 已填充</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">安全生产许可证</span>
+          <span class="field-value" style="color:#c0392b;">⚠ 知识库中图片版本为2022年，请确认是否已更新</span>
+          <span class="field-status status-missing">需确认</span>
+        </div>
+        <!-- Design note: The image expiry warning is the EXACT problem that caused the failed bid. 
+             This check must be prominent, not buried. Red + warning text. -->
+      </div>
+    </div>
+
+    <!-- Personnel selection block -->
+    <div class="toc-block">
+      <div class="toc-header">
+        <span class="label">👥 人员选择（AI推荐）</span>
+        <span class="toc-tag tag-select">6项</span>
+      </div>
+      <div class="toc-body">
+        <div class="field-row">
+          <span class="field-name">项目经理</span>
+          <span class="field-value">推荐：李四（一级建造师，匹配度 94%）</span>
+          <span class="field-status status-ok">✓ 待确认</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">技术负责人</span>
+          <span class="field-value">推荐：王五（高级工程师，匹配度 87%）</span>
+          <span class="field-status status-ok">✓ 待确认</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">安全员</span>
+          <span class="field-value" style="color:#c0392b;">⚠ 无符合条件人员（要求：C证+5年经验）</span>
+          <span class="field-status status-missing">缺口</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generated content block -->
+    <div class="toc-block">
+      <div class="toc-header">
+        <span class="label">✍ 发散内容（AI生成草稿）</span>
+        <span class="toc-tag tag-gen">9项</span>
+      </div>
+      <div class="toc-body">
+        <div class="field-row">
+          <span class="field-name">项目实施方案</span>
+          <span class="field-value">已生成草稿（参考：桥梁加固案例·2023）</span>
+          <span class="field-status status-ai">AI草稿</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">类似业绩</span>
+          <span class="field-value">已匹配3项相关案例</span>
+          <span class="field-status status-ai">AI草稿</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">质量保证措施</span>
+          <span class="field-value">已生成草稿</span>
+          <span class="field-status status-ai">AI草稿</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- Score preview -->
+    <div class="section-title" style="margin-bottom:12px;">得分预估</div>
+    <div class="score-bar-wrap">
+      <div class="score-label"><span>技术方案（40分）</span><span>32 / 40</span></div>
+      <div class="score-bar"><div class="score-fill" style="width:80%"></div></div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-label"><span>人员资质（20分）</span><span>14 / 20</span></div>
+      <div class="score-bar"><div class="score-fill" style="width:70%"></div></div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-label"><span>类似业绩（20分）</span><span>18 / 20</span></div>
+      <div class="score-bar"><div class="score-fill" style="width:90%"></div></div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-label"><span>资质文件（20分）</span><span>16 / 20</span></div>
+      <div class="score-bar"><div class="score-fill" style="width:80%"></div></div>
+    </div>
+
+    <div style="margin-top: 20px;">
+      <button class="btn btn-ghost">保存草稿</button>
+      <button class="btn btn-primary">进入人工审核 →</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Validation panel -->
+  <!-- Design note: always-visible validation checklist, updating in real time -->
+  <div class="panel">
+    <h3>完整性检查</h3>
+
+    <!-- Score total -->
+    <div class="score-total">
+      <div class="num">80</div>
+      <div class="label">预估总分 / 100</div>
+    </div>
+
+    <div class="check-item">
+      <span class="check-icon check-ok">✓</span>
+      <span class="check-text">投标人信息完整</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-warn">⚠</span>
+      <span class="check-text check-warn">安全生产许可证：请确认图片版本</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-ok">✓</span>
+      <span class="check-text">营业执照已上传</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-warn">⚠</span>
+      <span class="check-text check-warn">安全员人员缺口：需要补充</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-ok">✓</span>
+      <span class="check-text">项目经理资质匹配</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-ok">✓</span>
+      <span class="check-text">类似业绩3项已匹配</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-ok">✓</span>
+      <span class="check-text">技术方案草稿已生成</span>
+    </div>
+
+    <hr class="divider"/>
+    <h3>废标风险</h3>
+    <div class="check-item">
+      <span class="check-icon check-warn">🔴</span>
+      <span class="check-text check-warn"><strong>高风险：</strong>安全员缺口可能导致废标</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon" style="color:#f39c12;">🟡</span>
+      <span class="check-text">中风险：资质图片版本待确认</span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
