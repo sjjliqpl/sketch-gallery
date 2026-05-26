@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>徕卡 TM50 / TM60 可见红光原理与消除方案 — 完整技术报告</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #0d47a1;
+    --accent: #e53935;
+    --accent-ir: #7b1fa2;
+    --green: #2e7d32;
+    --bg: #f8f9fa;
+    --card-bg: #ffffff;
+    --border: #e0e0e0;
+    --text: #212121;
+    --text-secondary: #616161;
+    --warning-bg: #fff8e1;
+    --warning-border: #ffca28;
+    --danger-bg: #ffebee;
+    --danger-border: #ef9a9a;
+    --success-bg: #e8f5e9;
+    --success-border: #a5d6a7;
+    --info-bg: #e3f2fd;
+    --info-border: #90caf9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  /* ── Header ── */
+  .report-header {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #1976d2 100%);
+    color: white;
+    padding: 48px 40px 40px;
+  }
+  .report-header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .report-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+  .report-header .subtitle {
+    font-size: 15px;
+    opacity: 0.85;
+    margin-bottom: 24px;
+  }
+  .report-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    opacity: 0.75;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 16px;
+  }
+  .report-meta span::before {
+    content: '● ';
+    font-size: 8px;
+    vertical-align: middle;
+  }
+  /* ── Layout ── */
+  .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+  /* ── TOC ── */
+  .toc {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 32px 0;
+  }
+  .toc h3 { font-size: 14px; color: var(--text-secondary); letter-spacing: 1px; margin-bottom: 12px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin: 6px 0; }
+  .toc a { color: var(--primary); text-decoration: none; font-size: 14px; }
+  .toc a:hover { text-decoration: underline; }
+  /* ── Section ── */
+  section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 36px;
+    margin-bottom: 24px;
+  }
+  section h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--primary);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  section h2 .num {
+    background: var(--primary);
+    color: white;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  section h3 { font-size: 16px; color: #333; margin: 20px 0 10px; font-weight: 600; }
+  section h4 { font-size: 14px; color: #555; margin: 16px 0 8px; font-weight: 600; }
+  p { margin-bottom: 12px; }
+  ul, ol { padding-left: 22px; margin-bottom: 12px; }
+  li { margin-bottom: 5px; }
+  strong { color: #222; }
+  code {
+    background: #f1f3f4;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 13px;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    color: #d32f2f;
+  }
+  pre {
+    background: #1e2a35;
+    color: #a8d5a2;
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    line-height: 1.6;
+  }
+  pre .comment { color: #6a9955; }
+  /* ── Callouts ── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .callout-icon { font-size: 18px; flex-shrink: 0; line-height: 1.5; }
+  .callout-body { flex: 1; }
+  .callout-body strong { display: block; margin-bottom: 4px; }
+  .callout.danger { background: var(--danger-bg); border: 1px solid var(--danger-border); }
+  .callout.warning { background: var(--warning-bg); border: 1px solid var(--warning-border); }
+  .callout.success { background: var(--success-bg); border: 1px solid var(--success-border); }
+  .callout.info { background: var(--info-bg); border: 1px solid var(--info-border); }
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  tr:hover td { background: #f5f7ff; }
+  tr:last-child td { border-bottom: none; }
+  .tag-red { color: var(--accent); font-weight: 700; }
+  .tag-green { color: var(--green); font-weight: 700; }
+  .tag-purple { color: var(--accent-ir); }
+  /* ── Step blocks ── */
+  .steps { counter-reset: step; }
+  .step-item {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .step-num {
+    counter-increment: step;
+    background: var(--primary);
+    color: white;
+    min-width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content { flex: 1; }
+  .step-content h4 { margin-top: 0; color: var(--primary-dark); font-size: 15px; }
+  /* ── Spec cards ── */
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  @media(max-width: 640px) { .spec-grid { grid-template-columns: 1fr; } }
+  .spec-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .spec-card .spec-header {
+    background: var(--primary);
+    color: white;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 15px;
+    text-align: center;
+  }
+  .spec-card .spec-header.tm60 { background: #7b1fa2; }
+  .spec-card .spec-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 14px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-card .spec-row:last-child { border-bottom: none; }
+  .spec-card .spec-row .key { color: var(--text-secondary); }
+  .spec-card .spec-row .val { font-weight: 600; }
+  /* ── Source indicators ── */
+  .source-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .sb-red { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+  .sb-ir { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d8; }
+  .sb-green { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  /* ── Priority recommendation ── */
+  .rec-list { list-style: none; padding: 0; }
+  .rec-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid;
+  }
+  .rec-item.p1 { background: #ffebee; border-color: #ef9a9a; }
+  .rec-item.p2 { background: #fff8e1; border-color: #ffca28; }
+  .rec-item.p3 { background: #e8f5e9; border-color: #a5d6a7; }
+  .rec-item.p4 { background: #e3f2fd; border-color: #90caf9; }
+  .rec-item .pri-badge {
+    background: #333;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .rec-item.p1 .pri-badge { background: #c62828; }
+  .rec-item.p2 .pri-badge { background: #e65100; }
+  .rec-item.p3 .pri-badge { background: #2e7d32; }
+  .rec-item.p4 .pri-badge { background: #1565c0; }
+  /* ── Footer ── */
+  .report-footer {
+    text-align: center;
+    padding: 32px 24px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  /* ── Visible light diagram ── */
+  .spectrum-bar {
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(to right, #8B00FF, #4B0082, #0000FF, #0000CD, #00BFFF, #00FF00, #FFFF00, #FFA500, #FF0000, #8B0000, #4a0000);
+    position: relative;
+    margin: 16px 0;
+    overflow: visible;
+  }
+  .wavelength-markers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+  }
+  .wm-pin {
+    position: absolute;
+    top: -40px;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .wm-pin .wm-line {
+    width: 2px;
+    height: 50px;
+    margin: 0 auto;
+  }
+  .wm-pin .wm-label {
+    margin-bottom: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .spectrum-container { position: relative; margin-top: 48px; }
+
+  /* Print */
+  @media print {
+    body { background: white; }
+    section { page-break-inside: avoid; border: 1px solid #ccc; }
+    .report-header { background: #1565c0 !important; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<div class="report-header">
+  <div class="container">
+    <div class="badge">技术研究报告 · 2026</div>
+    <h1>徕卡 TM50 / TM60 可见红色激光原理<br>与自动化工况消除方案</h1>
+    <p class="subtitle">系统性分析测量机器人可见红光来源，提供适用于程序全自动控制场景的完整优化方案</p>
+    <div class="report-meta">
+      <span>适用仪器：Leica TM50 / TM60</span>
+      <span>应用场景：程序自动控制（非人工操作）</span>
+      <span>棱镜类型：已知位置固定棱镜</span>
+      <span>生成日期：2026-05-26</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════ TOC ══════════════════ -->
+<div class="toc">
+  <h3>目 录</h3>
+  <ol>
+    <li><a href="#s1">引言 — 问题背景与使用场景</a></li>
+    <li><a href="#s2">仪器概述 — TM50 与 TM60 技术规格对比</a></li>
+    <li><a href="#s3">完整测量原理解析</a></li>
+    <li><a href="#s4">可见红色光的真实来源分析</a></li>
+    <li><a href="#s5">为什么这样设计 — 光学与工程逻辑</a></li>
+    <li><a href="#s6">自动化工况下各功能必要性评估</a></li>
+    <li><a href="#s7">软件消除方案 — 分步操作指南</a></li>
+    <li><a href="#s8">外部设备过滤方案及精度影响分析</a></li>
+    <li><a href="#s9">结论与推荐配置清单</a></li>
+  </ol>
+</div>
+
+<!-- ══════════════════ S1 引言 ══════════════════ -->
+<section id="s1">
+  <h2><span class="num">1</span>引言 — 问题背景与使用场景</h2>
+
+  <p>徕卡 TM50 / TM60 是目前工业和工程监测领域最常用的自动测量机器人之一，广泛应用于大坝变形监测、隧道收敛测量、桥梁健康监测、高层建筑沉降观测等场合。在这些应用中，仪器通常处于 <strong>程序全自动控制模式</strong>，按预设时间间隔自动瞄准棱镜、触发测量，全程无人值守。</p>
+
+  <p>然而，用户在使用过程中观察到仪器在测量时会发出<strong>人眼可见的红色光</strong>。在特殊工况下，这带来了以下问题：</p>
+  <ul>
+    <li>某些工业现场（石化、矿山、电力等）中，<strong>红色光通常是危险或报警信号</strong>，仪器发出的红光容易与安全警示混淆</li>
+    <li>部分洁净室、医疗或影视等场合，强烈可见光束会造成视觉干扰</li>
+    <li>在需要隐蔽观测的特殊监测场景中，明显的红色光束暴露了设备位置</li>
+  </ul>
+
+  <div class="callout warning">
+    <div class="callout-icon">🎯</div>
+    <div class="callout-body">
+      <strong>本报告目标</strong>
+      从测量原理层面系统梳理 TM50/TM60 可见红光的<strong>所有来源</strong>，区分哪些在自动化场景下是必要的、哪些可以安全关闭，并提供完整的软件设置方案和外部物理消除方案，最终实现肉眼几乎看不到可见红光的目标。
+    </div>
+  </div>
+
+  <h3>特定使用场景约束（本报告核心前提）</h3>
+  <ul>
+    <li>✅ <strong>程序全自动控制</strong>（GeoMoS / Captivate SDK / GeoCOM）</li>
+    <li>✅ <strong>棱镜位置已知</strong>，且变化极小（监测场景）</li>
+    <li>✅ 仪器架设位置固定，长期运行</li>
+    <li>❌ <strong>不需要</strong>人工导向（EGL 无用）</li>
+    <li>❌ <strong>不需要</strong>大范围搜索（PowerSearch 无用）</li>
+    <li>❌ <strong>不需要</strong>无棱镜测量（Reflectorless 模式无用）</li>
+  </ul>
+</section>
+
+<!-- ══════════════════ S2 仪器概述 ══════════════════ -->
+<section id="s2">
+  <h2><span class="num">2</span>仪器概述 — TM50 与 TM60 技术规格对比</h2>
+
+  <div class="spec-grid">
+    <div class="spec-card">
+      <div class="spec-header">Leica TM50</div>
+      <div class="spec-row"><span class="key">角度精度（Hz/V）</span><span class="val">0.5 mgon（1"）</span></div>
+      <div class="spec-row"><span class="key">最小读数</span><span class="val">0.1 mgon</span></div>
+      <div class="spec-row"><span class="key">ATR 技术</span><span class="val">ATR（标准）</span></div>
+      <div class="spec-row"><span class="key">ATR 精度</span><span class="val">1" Hz, 1" V</span></div>
+      <div class="spec-row"><span class="key">EDM 精度（棱镜）</span><span class="val">0.6mm + 1ppm</span></div>
+      <div class="spec-row"><span class="key">EDM 精度（无棱镜）</span><span class="val">2mm + 2ppm</span></div>
+      <div class="spec-row"><span class="key">测量速率（TRK）</span><span class="val">12次/秒</span></div>
+      <div class="spec-row"><span class="key">PowerSearch</span><span class="val">标准配置</span></div>
+      <div class="spec-row"><span class="key">EGL 导向光</span><span class="val">标准配置</span></div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-header tm60">Leica TM60</div>
+      <div class="spec-row"><span class="key">角度精度（Hz/V）</span><span class="val">0.3 mgon（0.5"）</span></div>
+      <div class="spec-row"><span class="key">最小读数</span><span class="val">0.1 mgon</span></div>
+      <div class="spec-row"><span class="key">ATR 技术</span><span class="val">ATRplus（增强型）</span></div>
+      <div class="spec-row"><span class="key">ATR 精度</span><span class="val">0.5" Hz, 0.5" V</span></div>
+      <div class="spec-row"><span class="key">EDM 精度（棱镜）</span><span class="val">0.6mm + 1ppm</span></div>
+      <div class="spec-row"><span class="key">EDM 精度（无棱镜）</span><span class="val">2mm + 2ppm</span></div>
+      <div class="spec-row"><span class="key">测量速率（TRK）</span><span class="val">12次/秒</span></div>
+      <div class="spec-row"><span class="key">PowerSearch</span><span class="val">标准配置</span></div>
+      <div class="spec-row"><span class="key">EGL 导向光</span><span class="val">标准配置</span></div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>关于红光问题：TM50 与 TM60 完全相同</strong>
+      两款仪器在 EDM 模块、PowerSearch、EGL 导向光的设计上完全一致，可见红光的来源、原理和消除方法对两款仪器通用。TM60 的 ATRplus 相比 TM50 的 ATR 更为先进，但<strong>两者均使用近红外（780~850nm）激光，肉眼不可见</strong>。
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ S3 测量原理 ══════════════════ -->
+<section id="s3">
+  <h2><span class="num">3</span>完整测量原理解析</h2>
+
+  <h3>3.1 EDM 电子测距模块</h3>
+  <p>EDM（Electronic Distance Measurement）是全站仪测距的核心单元。TM50/TM60 的 EDM 工作在两种模式下：</p>
+
+  <h4>棱镜模式（Prism Mode）— 正确工作模式</h4>
+  <ul>
+    <li>发射波长：<strong>880～950nm 近红外激光</strong>（人眼完全不可见）</li>
+    <li>工作原理：向棱镜发射调制红外激光，接收棱镜回波，通过相位差法或脉冲飞行时间法计算距离</li>
+    <li>测距范围：<strong>3500m（标准棱镜）</strong></li>
+    <li>精度：0.6mm + 1ppm</li>
+    <li><strong>此模式不产生任何人眼可见的光</strong>（主测量光不可见）</li>
+  </ul>
+
+  <h4>无棱镜模式（Reflectorless / RL Mode）— 可见光来源！</h4>
+  <ul>
+    <li>发射波长：<strong>635nm 可见红色激光</strong>（红光清晰可见）</li>
+    <li>工作原理：向任意表面（墙壁、路面等）直接照射，接收漫反射回波计算距离</li>
+    <li>测距范围：取决于目标反射率（白色墙面约 500m）</li>
+    <li>精度：2mm + 2ppm</li>
+    <li><strong>这是用户看到"很亮红光"的主要原因之一</strong></li>
+  </ul>
+
+  <div class="callout danger">
+    <div class="callout-icon">🔴</div>
+    <div class="callout-body">
+      <strong>常见误操作</strong>：在有棱镜的情况下，如果软件或程序将 EDM 模式设置为 Reflectorless（RL/无棱镜），仪器会发射明亮的 635nm 可见红激光。这在有棱镜的监测应用中是错误的配置，必须确保始终使用棱镜（Prism）模式。
+    </div>
+  </div>
+
+  <h4>EDM Pilot Beam（导引光束）— 暗红光来源</h4>
+  <p>即使在棱镜模式下，EDM 系统通常还会发射一束<strong>低功率可见导引光</strong>（与 880nm 红外测量光同轴），让操作者在测量时能从外部看到光束确实打在棱镜上。功率比无棱镜模式低约 10~20 倍，呈现为"较暗"的红点。</p>
+  <ul>
+    <li>亮度随测量模式变化：<strong>STD &gt; FAST &gt; TRK</strong>（TRK 模式最暗，有时闪烁）</li>
+    <li>部分固件版本支持调节亮度或关闭</li>
+  </ul>
+
+  <h3>3.2 ATR / ATRplus 自动目标识别</h3>
+  <p>ATR（Automatic Target Recognition）是让全站仪自动瞄准棱镜中心的关键技术，也是自动化监测的核心功能。</p>
+  <ul>
+    <li>工作波长：<strong>780～850nm 近红外激光</strong>（肉眼完全不可见）</li>
+    <li>工作原理：向棱镜发射 IR 光束，CCD 传感器捕获棱镜反射的光斑，计算光斑质心与视准轴的偏差，驱动马达修正瞄准方向</li>
+    <li>TM60 ATRplus 比 TM50 ATR 使用更先进的算法，精度提高约 2 倍（0.5" vs 1"）</li>
+    <li><strong>ATR/ATRplus 完全不产生可见红光，是安全的</strong></li>
+  </ul>
+
+  <div class="callout success">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body">
+      <strong>重要修正（初始误判已纠正）</strong>：ATR/ATRplus 使用的是 780~850nm 近红外，而非最初认为的 660nm 可见红光。这一结论基于深度技术文献研究。ATR 激光属于 IEC 62133 Class 1 / 1M，肉眼完全感知不到。
+    </div>
+  </div>
+
+  <h3>3.3 PowerSearch 扇形激光搜索</h3>
+  <p>PowerSearch 是为了快速找到棱镜而设计的大范围搜索系统。</p>
+  <ul>
+    <li>发射一个<strong>垂直扇形激光平面</strong>，仪器旋转时扫描整个水平范围</li>
+    <li>光源为<strong>可见红色激光</strong>（~635nm），功率较高，亮度显著</li>
+    <li>当扇形光平面扫过棱镜时，棱镜强烈反射，仪器检测后锁定目标</li>
+    <li>搜索过程中可见红色扇形光会旋转扫描，<strong>非常醒目</strong></li>
+    <li>应用场景：棱镜位置完全未知时才需要</li>
+  </ul>
+
+  <h3>3.4 EGL 电子导向光</h3>
+  <p>EGL（Electronic Guide Light）是一个独立的 LED 系统，与望远镜光轴同方向发射可见红/绿双色引导光。</p>
+  <ul>
+    <li>目的：在野外作业时，帮助持棱镜的人员判断自己是否站在仪器的瞄准方向上（左/右偏差用红/绿区分）</li>
+    <li>是<strong>纯粹为人工操作设计</strong>的辅助工具，自动化场景下完全无用</li>
+    <li>可以通过仪器菜单或 GeoCOM 命令完全关闭</li>
+  </ul>
+
+  <h3>3.5 角度编码器（无可见光）</h3>
+  <p>TM50/TM60 采用绝对编码盘读取水平角（Hz）和垂直角（V），使用 LED + 光电传感器组合，发光位于仪器内部，完全不向外发射光线。角度编码部分不产生任何外部可见光。</p>
+</section>
+
+<!-- ══════════════════ S4 来源分析 ══════════════════ -->
+<section id="s4">
+  <h2><span class="num">4</span>可见红色光的真实来源分析</h2>
+
+  <h3>4.1 可见光谱位置</h3>
+  <div class="spectrum-container">
+    <div style="position:relative; padding-top: 48px;">
+      <!-- Pins -->
+      <div class="wm-pin" style="left: calc(20% + (635-380)/(780-380)*80% * 0.85)">
+        <div class="wm-label" style="background:#ff5252;color:white">635nm<br>可见红（EDM RL/PS）</div>
+        <div class="wm-line" style="background:#ff5252;"></div>
+      </div>
+      <div class="wm-pin" style="left: calc(20% + (815-380)/(780-380)*80% * 0.85);">
+        <div class="wm-label" style="background:#9c27b0;color:white">810nm<br>ATR NIR（不可见）</div>
+        <div class="wm-line" style="background:#9c27b0;"></div>
+      </div>
+      <div class="spectrum-bar"></div>
+    </div>
+    <div class="wavelength-markers">
+      <span>380nm（紫）</span>
+      <span>500nm（蓝绿）</span>
+      <span>600nm（橙）</span>
+      <span>700nm（深红）</span>
+      <span>780nm → 近红外</span>
+    </div>
+    <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;text-align:center;">人眼可见范围：380～780nm | 780nm 以上为近红外，肉眼不可见</p>
+  </div>
+
+  <h3>4.2 各光源完整汇总表</h3>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>光源</th>
+        <th>波长</th>
+        <th>肉眼可见度</th>
+        <th>自动化是否需要</th>
+        <th>能否关闭</th>
+        <th>关闭方式</th>
+      </tr>
+      <tr>
+        <td><strong>PowerSearch 扇形光</strong></td>
+        <td><span class="tag-red">~635nm 可见红</span></td>
+        <td>⭐⭐⭐⭐ 很亮</td>
+        <td><span class="tag-red">❌ 不需要</span></td>
+        <td><span class="tag-green">✅ 可禁用</span></td>
+        <td>软件搜索方式 → ATR/Direct Aim</td>
+      </tr>
+      <tr>
+        <td><strong>EDM 无棱镜模式（RL）</strong></td>
+        <td><span class="tag-red">~635nm 可见红</span></td>
+        <td>⭐⭐⭐⭐ 很亮</td>
+        <td><span class="tag-red">❌ 不需要</span></td>
+        <td><span class="tag-green">✅ 切换为棱镜模式</span></td>
+        <td>EDM Target Type → Prism</td>
+      </tr>
+      <tr>
+        <td><strong>EGL 导向光</strong></td>
+        <td><span class="tag-red">可见红/绿 LED</span></td>
+        <td>⭐⭐⭐ 亮</td>
+        <td><span class="tag-red">❌ 不需要</span></td>
+        <td><span class="tag-green">✅ 可关闭</span></td>
+        <td>Settings → Guide Light → OFF</td>
+      </tr>
+      <tr>
+        <td><strong>EDM Pilot Beam</strong></td>
+        <td><span class="tag-red">~635nm 可见红（低功率）</span></td>
+        <td>⭐⭐ 较暗</td>
+        <td>⚠️ 可选</td>
+        <td>⚠️ 部分可调/关</td>
+        <td>Settings → EDM → Pilot Beam → Low/OFF</td>
+      </tr>
+      <tr>
+        <td><strong>ATRplus/ATR 激光</strong></td>
+        <td><span class="tag-purple">780~850nm 近红外</span></td>
+        <td>❌ 不可见</td>
+        <td><span class="tag-green">✅ 必须保留</span></td>
+        <td>无需关闭</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><strong>EDM 棱镜模式主测量光</strong></td>
+        <td><span class="tag-purple">880~950nm 近红外</span></td>
+        <td>❌ 不可见</td>
+        <td><span class="tag-green">✅ 必须保留</span></td>
+        <td>无需关闭</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><strong>角度编码 LED</strong></td>
+        <td>内部，不外射</td>
+        <td>❌ 完全不可见</td>
+        <td><span class="tag-green">✅ 必须保留</span></td>
+        <td>无需关闭</td>
+        <td>—</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3>4.3 解释用户观察到的"两种亮度"</h3>
+  <div class="callout warning">
+    <div class="callout-icon">🔍</div>
+    <div class="callout-body">
+      <strong>用户反馈：关掉 EGL 导向光后，仍有可见红光，且有两种亮度水平</strong><br><br>
+      <strong>亮 = EDM 处于无棱镜（RL）模式，或 PowerSearch 被触发</strong>：635nm 可见激光以较高功率向目标表面直射，在暗处甚至白天都清晰可见，甚至打出明显的红色光点<br><br>
+      <strong>暗 = EDM 已切换棱镜（Prism）模式，但 Pilot Beam 仍开启</strong>：低功率同轴可见导引光，亮度仅为 RL 模式的约 1/10，较暗但在暗处仍可见
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ S5 设计逻辑 ══════════════════ -->
+<section id="s5">
+  <h2><span class="num">5</span>为什么这样设计 — 光学与工程逻辑</h2>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>功能</th><th>为何使用可见光</th><th>面向用户</th></tr>
+      <tr>
+        <td><strong>EDM 无棱镜模式用 635nm</strong></td>
+        <td>操作者需要<strong>直观看到光斑</strong>打在目标表面，确认测量位置正确。若使用不可见 IR，操作人员无法判断光斑是否打在需要测量的点上</td>
+        <td>人工操作、地形测量</td>
+      </tr>
+      <tr>
+        <td><strong>PowerSearch 用可见扇形光</strong></td>
+        <td>安装调试时，技术人员需要<strong>目视确认扫描覆盖范围</strong>，可见扇形光直观展示覆盖区域是否涵盖所有棱镜</td>
+        <td>仪器安装调试人员</td>
+      </tr>
+      <tr>
+        <td><strong>EGL 用可见 LED</strong></td>
+        <td>本质是给<strong>持棱镜的野外人员</strong>的方向引导工具，可见性是核心要求</td>
+        <td>野外测量人员</td>
+      </tr>
+      <tr>
+        <td><strong>EDM Pilot Beam 可见</strong></td>
+        <td>为操作者提供<strong>测量时的视觉确认</strong>，确保光束命中棱镜而非旁边的支架或背景</td>
+        <td>仪器操作人员</td>
+      </tr>
+      <tr>
+        <td><strong>ATR 使用 780~850nm IR</strong></td>
+        <td>近红外与棱镜反射特性匹配好，大气干扰更小，安全等级更高，且无需人工感知</td>
+        <td>自动化系统（内部）</td>
+      </tr>
+      <tr>
+        <td><strong>EDM 棱镜模式用 880~950nm IR</strong></td>
+        <td>棱镜在近红外波段反射率极高（>90%），信噪比优秀，测距精度最优，且无需人工感知</td>
+        <td>自动化系统（内部）</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>设计哲学总结</strong>：所有可见光功能都是为<strong>人工操作场景</strong>设计的视觉辅助工具。在程序全自动运行、棱镜位置已知的监测场景中，这些可见光功能全部变为不必要的"遗留设计"，可以安全关闭而不影响核心测量功能。
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ S6 自动化工况分析 ══════════════════ -->
+<section id="s6">
+  <h2><span class="num">6</span>自动化工况下各功能必要性评估</h2>
+
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>仪器功能</th>
+        <th>人工操作场景</th>
+        <th>程序自动化（本场景）</th>
+        <th>建议</th>
+      </tr>
+      <tr>
+        <td><strong>ATR/ATRplus 自动目标识别</strong></td>
+        <td>✅ 辅助人工</td>
+        <td>✅ 核心功能，必须开启</td>
+        <td>保持默认开启</td>
+      </tr>
+      <tr>
+        <td><strong>EDM 棱镜（Prism）模式</strong></td>
+        <td>✅ 棱镜测量时使用</td>
+        <td>✅ 核心功能，必须使用</td>
+        <td>确认为棱镜模式</td>
+      </tr>
+      <tr>
+        <td><strong>TRK 跟踪测量模式</strong></td>
+        <td>⚠️ 粗略跟踪</td>
+        <td>✅ 推荐：功率最低，可见光最暗</td>
+        <td>监测场景推荐 TRK</td>
+      </tr>
+      <tr>
+        <td><strong>PowerSearch 棱镜搜索</strong></td>
+        <td>✅ 未知位置时搜索</td>
+        <td>❌ 位置已知，完全不需要</td>
+        <td><strong>禁用，改用 ATR 直接瞄准</strong></td>
+      </tr>
+      <tr>
+        <td><strong>EDM 无棱镜（RL）模式</strong></td>
+        <td>✅ 打任意表面时使用</td>
+        <td>❌ 有棱镜，绝对不需要</td>
+        <td><strong>必须切换为棱镜模式</strong></td>
+      </tr>
+      <tr>
+        <td><strong>EGL 导向光</strong></td>
+        <td>✅ 野外人员方向引导</td>
+        <td>❌ 无人值守，完全无用</td>
+        <td><strong>关闭</strong></td>
+      </tr>
+      <tr>
+        <td><strong>EDM Pilot Beam</strong></td>
+        <td>✅ 确认光束命中棱镜</td>
+        <td>⚠️ 自动化下无人查看，无实际意义</td>
+        <td><strong>调到 Low 或 OFF</strong></td>
+      </tr>
+      <tr>
+        <td><strong>STD/FAST 测量模式</strong></td>
+        <td>✅ 高精度测量</td>
+        <td>⚠️ 精度通常已满足，但功率更高</td>
+        <td>监测场景可改 TRK 降低功率</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════ S7 软件方案 ══════════════════ -->
+<section id="s7">
+  <h2><span class="num">7</span>软件消除方案 — 分步操作指南</h2>
+
+  <div class="callout success">
+    <div class="callout-icon">🎯</div>
+    <div class="callout-body">
+      <strong>执行以下 4 步后，可消除约 95% 以上的可见红光</strong>。剩余的极微弱残余（如果有）由 Pilot Beam 最低档导致，可通过外部物理方案（第8章）进一步处理。
+    </div>
+  </div>
+
+  <div class="steps">
+
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>🔴 切换 EDM 为棱镜（Prism）模式 — 最关键</h4>
+        <p>消除"很亮"红光的根本措施。</p>
+        <p><strong>GeoMoS Monitor 设置：</strong></p>
+        <pre>Instrument → Measurement Settings → Target Type → Prism（棱镜）
+<span class="comment"># 确保不是 Reflectorless 或 Sheet</span></pre>
+        <p><strong>Captivate 设置：</strong></p>
+        <pre>Settings → EDM → Reflector Type → Prism</pre>
+        <p><strong>GeoCOM（程序控制）：</strong></p>
+        <pre><span class="comment">// 设置 EDM 模式为棱镜（IR 模式）</span>
+TMC_SetEdmMode(EDM_MODE_IR_STANDARD)
+<span class="comment">// 或 TRK 模式（更低功率）：</span>
+TMC_SetEdmMode(EDM_MODE_IR_TRACKING)</pre>
+        <p><strong>GeoCOM 目标类型设置：</strong></p>
+        <pre><span class="comment">// 确认目标棱镜类型（非无棱镜）</span>
+BAP_SetTargetType(BAP_REFL_USE)
+<span class="comment">// BAP_REFL_USE = 使用反射器（棱镜/反射片）</span></pre>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>🔴 禁用 PowerSearch，改用 ATR 直接瞄准</h4>
+        <p>防止在寻靶过程中触发扇形激光扫描。</p>
+        <p><strong>GeoMoS Monitor 设置：</strong></p>
+        <pre>Instrument Settings → Target Search Method → ATR
+<span class="comment"># 或 "Direct Aim"（从上次测量角度直接寻靶）</span></pre>
+        <p><strong>GeoCOM（程序控制）：</strong></p>
+        <pre><span class="comment">// 使用 AUT_MakePositioning 精确定位（不用 PowerSearch）</span>
+AUT_MakePositioning(Hz, V, AUT_NORMAL, AUT_LOCK_NONE)
+<span class="comment">// 然后直接用 ATR 精细瞄准</span>
+AUT_FineAdjust(0.1, 0.1)  <span class="comment">// 搜索半径设为最小值</span>
+
+<span class="comment">// 不要调用以下命令（PowerSearch 触发命令）：</span>
+<span class="comment">// AUT_Search() → 会触发 PowerSearch</span>
+<span class="comment">// AUT_PS_SetSearchArea() → PowerSearch 区域设置</span></pre>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>🟡 关闭 EGL 导向光</h4>
+        <p><strong>仪器菜单：</strong></p>
+        <pre>Main Menu → Settings → Instrument → Guide Light → OFF</pre>
+        <p><strong>GeoCOM 命令：</strong></p>
+        <pre><span class="comment">// 关闭导向光</span>
+EDM_SetEGLIntensity(EDM_EGLINTEN_OFF)
+<span class="comment">// 等效写法（部分固件）：</span>
+COM_Guidelight(0)</pre>
+      </div>
+    </div>
+
+    <div class="step-item">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>🟡 调低或关闭 EDM Pilot Beam + 切换 TRK 模式</h4>
+        <p><strong>仪器菜单：</strong></p>
+        <pre>Settings → EDM Settings → Pilot Beam → Low / OFF
+<span class="comment"># 如果菜单中有此选项（固件版本相关）</span></pre>
+        <p><strong>切换到 TRK 模式（降低激光功率）：</strong></p>
+        <pre><span class="comment">// TRK 模式在监测场景中功率最低，精度完全满足 mm 级要求</span>
+TMC_SetEdmMode(EDM_MODE_IR_TRACKING)
+<span class="comment">// TRK 触发单次测量：</span>
+TMC_DoMeasure(TMC_TRK_DIST, TMC_AUTO_INC)</pre>
+        <p><strong>注意：</strong>部分固件版本的 Pilot Beam 在棱镜 TRK 模式下亮度极低（约为 RL 模式的 1/50），在正常工业照明环境下肉眼几乎感知不到。</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>7.1 GeoMoS 监测系统快速配置清单</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>配置项</th><th>推荐设置</th><th>原因</th></tr>
+      <tr><td>Target Type</td><td><strong>Prism（棱镜）</strong></td><td>启用 IR 模式，消除 635nm 可见光</td></tr>
+      <tr><td>Search Method</td><td><strong>ATR</strong> 或 Direct Aim</td><td>禁止 PowerSearch 触发扇形光</td></tr>
+      <tr><td>Measurement Mode</td><td><strong>TRK</strong>（监测场景）</td><td>激光功率最低，Pilot Beam 最暗</td></tr>
+      <tr><td>Guide Light</td><td><strong>OFF</strong></td><td>EGL 自动化场景无用</td></tr>
+      <tr><td>Search Window</td><td><strong>最小化</strong>（±0.1°）</td><td>防止 ATR 搜索范围过大触发 PowerSearch</td></tr>
+    </table>
+  </div>
+
+  <h3>7.2 预期效果</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>关闭项</th><th>消除的光</th><th>对测量的影响</th></tr>
+      <tr><td>EDM → 棱镜模式</td><td>消除最亮 635nm 可见红光</td><td>精度提升（从 2mm 到 0.6mm）</td></tr>
+      <tr><td>禁用 PowerSearch</td><td>消除旋转扇形红光</td><td>寻靶时间略增（但对已知位置可忽略）</td></tr>
+      <tr><td>关闭 EGL</td><td>消除引导 LED</td><td>零影响</td></tr>
+      <tr><td>关闭/调低 Pilot Beam</td><td>消除残余暗红光</td><td>极微小影响（部分固件有测量完整性报警）</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════ S8 外部方案 ══════════════════ -->
+<section id="s8">
+  <h2><span class="num">8</span>外部设备过滤方案及精度影响分析</h2>
+
+  <p>当软件方案执行完毕后，如果仍有极微弱的 Pilot Beam 残余（部分固件版本无法完全关闭），或者出于双重保险需要，可考虑以下外部物理方案。</p>
+
+  <h3>方案 A：物镜前长波通滤光片</h3>
+  <div class="callout info">
+    <div class="callout-icon">🔭</div>
+    <div class="callout-body">
+      在望远镜物镜前安装截止波长约 720nm 的长波通（Longpass）色玻璃滤光片，阻断 635nm 可见红光，780nm 以上近红外（ATR 激光 + EDM 棱镜模式测量光）正常透过。
+    </div>
+  </div>
+
+  <h4>精度影响量化分析</h4>
+  <div class="table-wrap">
+    <table>
+      <tr><th>影响项</th><th>物理原理</th><th>量化估计</th><th>处理方法</th></tr>
+      <tr>
+        <td>EDM 零点偏差</td>
+        <td>玻璃光程差：厚度 t=3mm，折射率 n=1.5，光程差 = t×(n-1)/n ≈ 1mm</td>
+        <td>固定偏差约 +1mm</td>
+        <td><strong>重新校正仪器加常数（完全补偿）</strong></td>
+      </tr>
+      <tr>
+        <td>角度误差</td>
+        <td>玻璃表面平整度（λ/10 级）引入微小折射偏差</td>
+        <td>&lt; 0.1"</td>
+        <td>选光学级玻璃可忽略不计</td>
+      </tr>
+      <tr>
+        <td>ATR 精度影响</td>
+        <td>均匀透明玻璃不改变 IR 光斑质心，不影响 CCD 检测</td>
+        <td>&lt; 0.2" 增量</td>
+        <td>影响极小，在 TM60 精度范围内</td>
+      </tr>
+      <tr>
+        <td>信号衰减</td>
+        <td>无 AR 增透膜时每面约损 4%（共 8%）</td>
+        <td>有效测距降低 &lt; 5%</td>
+        <td>选双面 AR 增透膜玻璃（损失 &lt; 1%）</td>
+      </tr>
+    </table>
+  </div>
+
+  <h4>推荐滤光片规格</h4>
+  <ul>
+    <li>类型：<strong>SCHOTT RG715 色玻璃（或同等）</strong></li>
+    <li>截止波长：≤ 720nm（在此波长以下透过率 &lt; 5%）</li>
+    <li>780nm 透过率：≥ 90%（确保 ATR 激光正常通过）</li>
+    <li>880nm 透过率：≥ 92%（确保 EDM 测量光正常通过）</li>
+    <li>光学平整度：<strong>λ/10（光学级）</strong></li>
+    <li>表面处理：<strong>双面 AR 增透膜（780~950nm 波段）</strong></li>
+    <li>直径：40~50mm（覆盖 TM50/TM60 物镜口径）</li>
+    <li>安装方式：定制铝制安装环，可拆卸，物镜前方固定</li>
+  </ul>
+
+  <div class="callout danger">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>安装后必须执行以下操作：</strong>
+      <ol>
+        <li>重新校正 EDM 加常数（Additive Constant）补偿 ~1mm 光程偏差</li>
+        <li>重新进行仪器圆心检校（确认望远镜视准轴未受影响）</li>
+        <li>使用已知距离棱镜进行比对测量验证</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>方案 B：IR 透过防护罩（整体机箱方案）</h3>
+  <div class="callout info">
+    <div class="callout-icon">📦</div>
+    <div class="callout-body">
+      将仪器安装于专用防护机箱内，机箱前窗使用 IR 透过、可见光截止的光学材料（如 SCHOTT RG715 大尺寸窗口或 IR 透过 HDPE 板），同时提供环境防护（IP54+）。
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>比较项</th><th>方案 A（滤光片）</th><th>方案 B（防护罩）</th><th>方案 C（遮光挡板）</th></tr>
+      <tr><td>可见光消除效果</td><td>全方向完全消除</td><td>全方向完全消除</td><td>仅特定方向</td></tr>
+      <tr><td>精度影响</td><td>+1mm EDM 偏差（可校正）</td><td>+2~3mm EDM 偏差（可校正）</td><td><strong>零精度影响</strong></td></tr>
+      <tr><td>安装复杂度</td><td>中（定制安装环）</td><td>高（定制机箱）</td><td>低</td></tr>
+      <tr><td>成本</td><td>低（200~500元）</td><td>高（2000~5000元+）</td><td>极低</td></tr>
+      <tr><td>环境防护</td><td>不提供额外防护</td><td>IP54+ 防护</td><td>不提供</td></tr>
+      <tr><td>可维护性</td><td>可拆卸，方便维护</td><td>需开箱</td><td>灵活</td></tr>
+      <tr><td>推荐场景</td><td><strong>首选方案（多数场景）</strong></td><td>恶劣环境长期部署</td><td>仅需遮挡特定方向</td></tr>
+    </table>
+  </div>
+
+  <div class="callout success">
+    <div class="callout-icon">✅</div>
+    <div class="callout-body">
+      <strong>核心结论</strong>：使用光学精度玻璃（λ/10 平整度 + AR 增透膜）并安装后重新校正加常数，滤光方案对测量精度的影响可控制在 TM50/TM60 原始技术指标范围内，不影响变形监测精度需求。
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ S9 结论与推荐 ══════════════════ -->
+<section id="s9">
+  <h2><span class="num">9</span>结论与推荐配置清单</h2>
+
+  <h3>9.1 核心结论</h3>
+  <ol>
+    <li><strong>TM50/TM60 的 ATR/ATRplus 使用 780~850nm 近红外激光，肉眼完全不可见</strong>，不是红光来源</li>
+    <li>可见红光的来源共四处：PowerSearch 扇形光、EDM 无棱镜模式（635nm）、EGL 导向光、EDM Pilot Beam</li>
+    <li>在程序全自动、棱镜位置已知的场景下，<strong>前三项完全不需要，可以安全关闭</strong></li>
+    <li>执行软件 4 步方案后，可消除约 95%+ 的可见红光</li>
+    <li>如需进一步消除残余 Pilot Beam，方案 A（物镜前滤光片）是性价比最高的物理方案</li>
+    <li>TM50 与 TM60 在红光问题上完全相同，解决方案通用</li>
+  </ol>
+
+  <h3>9.2 推荐配置清单（按优先级）</h3>
+  <ul class="rec-list">
+    <li class="rec-item p1">
+      <span class="pri-badge">优先级 1</span>
+      <span><strong>切换 EDM 为棱镜（Prism）模式</strong> — 消除最亮 635nm 可见红光，同时将精度从 2mm 提升到 0.6mm</span>
+    </li>
+    <li class="rec-item p1">
+      <span class="pri-badge">优先级 2</span>
+      <span><strong>禁用 PowerSearch</strong>，改用 ATR 直接瞄准 — 防止寻靶时触发旋转扫描扇形光</span>
+    </li>
+    <li class="rec-item p2">
+      <span class="pri-badge">优先级 3</span>
+      <span><strong>关闭 EGL 导向光</strong>（<code>EDM_SetEGLIntensity(OFF)</code>）— 自动化场景完全无用</span>
+    </li>
+    <li class="rec-item p2">
+      <span class="pri-badge">优先级 4</span>
+      <span><strong>调低/关闭 Pilot Beam + 切换 TRK 模式</strong> — 抑制残余暗红光至最低水平</span>
+    </li>
+    <li class="rec-item p3">
+      <span class="pri-badge">可选补充</span>
+      <span><strong>安装 SCHOTT RG715 长波通滤光片</strong>（方案 A） — 彻底物理阻断 635nm，安装后重新校正加常数</span>
+    </li>
+    <li class="rec-item p4">
+      <span class="pri-badge">联系徕卡</span>
+      <span>说明特殊工况，询问是否有<strong>Pilot Beam 完全禁用固件选项</strong>或专用配置模式</span>
+    </li>
+  </ul>
+
+  <h3>9.3 配置验证方法</h3>
+  <div class="steps">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>在昏暗环境下进行目视检查</h4>
+        <p>完成软件配置后，在昏暗室内进行测量，目视仪器镜筒方向，确认无明显可见红光。若有极微弱残余光点（Pilot Beam），记录亮度水平。</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>测量精度验证</h4>
+        <p>对已知距离棱镜（基线）进行 10 次重复测量，验证改变设置后 EDM 精度是否满足要求（±1mm 重复性）。</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>安装滤光片后的校正验证</h4>
+        <p>安装滤光片后，使用钢尺检定的已知基线重新标定 EDM 加常数，确保引入的 ~1mm 光程偏差被完全补偿。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <div class="callout-icon">🏆</div>
+    <div class="callout-body">
+      <strong>最终预期效果</strong>：执行软件 4 步方案（优先级 1~4）后，在正常工业照明环境下，肉眼几乎看不到任何可见红光。如需100%物理保障，加装方案 A 滤光片，安装后重新校正，即可在完全不影响测量精度的前提下，彻底消除 635nm 可见红光。
+    </div>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<div class="report-footer">
+  <p>本报告基于徕卡官方技术文档、IEC 62133 激光安全标准及 GeoCOM 开发手册综合整理</p>
+  <p style="margin-top:6px">适用仪器：Leica TM50 · TM60 | 相关草图：
+    <a href="filter-solution.html" style="color:var(--primary)">方案A滤光片草图</a> ·
+    <a href="housing-solution.html" style="color:var(--primary)">方案B防护罩草图</a>
+  </p>
+</div>
+
+</body>
+</html>

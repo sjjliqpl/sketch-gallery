@@ -64,6 +64,42 @@
           "summary": "项目全览页，介绍核心理念、解决的 LLM 编码问题、CLAUDE.md 内容结构及使用方式"
         }
       ]
+    },
+    {
+      "id": "total-station",
+      "name": "徕卡全站仪技术分析",
+      "description": "针对徕卡 TM50/TM60 自动测量机器人可见红光问题的系统性技术分析，包含测量原理、激光来源分析及消除方案研究。",
+      "github": "",
+      "tags": [
+        "全站仪",
+        "测量仪器",
+        "激光光学",
+        "工程监测"
+      ],
+      "date": "2026-05-26",
+      "sketches": [
+        {
+          "id": "filter-solution",
+          "title": "方案A：物镜前长波通滤光片",
+          "file": "projects/total-station/filter-solution.html",
+          "date": "2026-05-26",
+          "summary": "展示在 TM50/TM60 物镜前加装长波通滤光片（截止 720nm）消除可见红光的方案，含光路动画、安装结构分解、透过率曲线和精度影响量化分析。"
+        },
+        {
+          "id": "housing-solution",
+          "title": "方案B：IR透过防护罩",
+          "file": "projects/total-station/housing-solution.html",
+          "date": "2026-05-26",
+          "summary": "展示将 TM50/TM60 安装于 IR 透过防护机箱中的方案，含 CSS 3D 旋转机箱结构视图、光路截面图（顶视/侧视）、窗口材料选型和三方案综合对比表。"
+        },
+        {
+          "id": "report",
+          "title": "完整技术报告",
+          "file": "projects/total-station/report.html",
+          "date": "2026-05-26",
+          "summary": "徕卡TM50/TM60可见红光来源分析与消除方案的完整中文技术报告，含9个章节：测量原理、光源分析、软件操作指南（含GeoCOM命令）、外部滤光精度影响量化及推荐配置清单。"
+        }
+      ]
     }
   ]
 }

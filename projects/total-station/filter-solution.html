@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>方案A：物镜前长波通滤光片</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f0f4f8;
+    color: #1a202c;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
+    color: white;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  header .icon { font-size: 32px; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+  .badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: white;
+    border-bottom: 2px solid #e2e8f0;
+    padding: 0 32px;
+  }
+  .tab {
+    padding: 14px 24px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: #718096;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: #2d6a9f; }
+  .tab.active { color: #2d6a9f; border-bottom-color: #2d6a9f; }
+
+  .panel { display: none; padding: 28px 32px; }
+  .panel.active { display: block; }
+
+  /* === Panel 1: Light Path === */
+  .scene-container {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .scene-title {
+    font-size: 13px;
+    color: #718096;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  /* SVG-based optical diagram */
+  .optical-svg {
+    width: 100%;
+    max-width: 860px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* beam animations */
+  @keyframes flowBeam {
+    0% { stroke-dashoffset: 200; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes fadeBeam {
+    0%, 40% { opacity: 1; }
+    60%, 100% { opacity: 0.1; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 4px currentColor); }
+    50% { filter: drop-shadow(0 0 12px currentColor); }
+  }
+  @keyframes shimmer {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+  @keyframes slideIn {
+    from { transform: translateX(-20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .beam-ir {
+    stroke: #7c3aed;
+    stroke-width: 3;
+    stroke-dasharray: 12 4;
+    animation: flowBeam 1.2s linear infinite;
+  }
+  .beam-red {
+    stroke: #dc2626;
+    stroke-width: 3;
+    stroke-dasharray: 12 4;
+    animation: flowBeam 1.2s linear infinite;
+  }
+  .beam-blocked {
+    stroke: #dc2626;
+    stroke-width: 3;
+    stroke-dasharray: 12 4;
+    animation: flowBeam 1.2s linear infinite, fadeBeam 2s ease-in-out infinite;
+  }
+  .filter-rect {
+    animation: shimmer 2s ease-in-out infinite;
+  }
+
+  .legend {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .legend-line {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+  }
+  .legend-line.ir { background: #7c3aed; }
+  .legend-line.red { background: #dc2626; }
+  .legend-line.red-blocked { background: linear-gradient(to right, #dc2626, rgba(220,38,38,0.15)); }
+
+  /* === Two-row layout === */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #e2e8f0;
+    color: #2d3748;
+  }
+
+  /* === Panel 2: Structure === */
+  .structure-svg {
+    width: 100%;
+    max-width: 780px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  @keyframes rotateView {
+    0% { transform: rotateY(0deg); }
+    25% { transform: rotateY(-15deg); }
+    75% { transform: rotateY(15deg); }
+    100% { transform: rotateY(0deg); }
+  }
+  .explode-anim {
+    animation: slideIn 0.6s ease-out both;
+  }
+
+  /* === Panel 3: Transmission Curve === */
+  .curve-area { position: relative; width: 100%; height: 320px; }
+  .curve-svg { width: 100%; height: 100%; }
+  @keyframes drawPath {
+    from { stroke-dashoffset: 1500; }
+    to { stroke-dashoffset: 0; }
+  }
+  .transmission-curve {
+    stroke-dasharray: 1500;
+    stroke-dashoffset: 1500;
+    animation: drawPath 2s ease-out 0.3s forwards;
+  }
+  .blocking-curve {
+    stroke-dasharray: 1500;
+    stroke-dashoffset: 1500;
+    animation: drawPath 2s ease-out 0.6s forwards;
+  }
+
+  /* === Panel 4: Accuracy === */
+  .accuracy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .acc-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border-left: 4px solid #2d6a9f;
+  }
+  .acc-card.warn { border-left-color: #f59e0b; }
+  .acc-card.ok { border-left-color: #10b981; }
+  .acc-card.info { border-left-color: #6366f1; }
+  .acc-card .label { font-size: 12px; color: #718096; margin-bottom: 8px; font-weight: 600; }
+  .acc-card .value { font-size: 28px; font-weight: 800; color: #1a202c; }
+  .acc-card .unit { font-size: 13px; color: #718096; }
+  .acc-card .desc { font-size: 12px; color: #4a5568; margin-top: 8px; }
+
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .count-anim { animation: countUp 0.8s ease-out both; }
+
+  .steps {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-top: 20px;
+  }
+  .steps h3 { font-size: 14px; font-weight: 700; margin-bottom: 16px; color: #2d3748; }
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f4f8;
+    animation: slideIn 0.5s ease-out both;
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2d6a9f;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .step-text { font-size: 13px; line-height: 1.6; color: #4a5568; }
+  .step-text strong { color: #2d3748; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tag-red { background: #fee2e2; color: #dc2626; }
+  .tag-green { background: #d1fae5; color: #059669; }
+  .tag-blue { background: #dbeafe; color: #2563eb; }
+  .tag-yellow { background: #fef3c7; color: #d97706; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🔭</div>
+  <div>
+    <h1>方案 A：物镜前长波通滤光片（Longpass Filter）</h1>
+    <p>徕卡 TM50 / TM60 可见红光消除方案 — 光路原理 · 安装结构 · 精度影响</p>
+  </div>
+  <div class="badge">技术分析草图</div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(0)">🌊 光路示意图</div>
+  <div class="tab" onclick="switchTab(1)">🔩 安装结构视图</div>
+  <div class="tab" onclick="switchTab(2)">📈 透过率曲线</div>
+  <div class="tab" onclick="switchTab(3)">🎯 精度影响分析</div>
+</div>
+
+<!-- Panel 0: Light Path -->
+<div class="panel active" id="panel-0">
+  <div class="scene-container">
+    <div class="scene-title">光路示意图 — 滤光前 vs 滤光后对比</div>
+    <svg class="optical-svg" viewBox="0 0 860 340" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background -->
+      <rect width="860" height="340" fill="#f8fafc" rx="12"/>
+
+      <!-- === WITHOUT FILTER (top half) === -->
+      <text x="20" y="26" font-size="13" font-weight="600" fill="#718096">⬆ 无滤光片（现状）— 可见红光泄漏</text>
+
+      <!-- Prism target -->
+      <polygon points="50,60 80,100 20,100" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+      <text x="50" y="115" text-anchor="middle" font-size="11" fill="#92400e">棱镜</text>
+
+      <!-- Red beam going right (unfiltered) -->
+      <line x1="80" y1="80" x2="340" y2="80" class="beam-red" fill="none"/>
+      <!-- IR beam going right -->
+      <line x1="80" y1="92" x2="340" y2="92" class="beam-ir" fill="none"/>
+
+      <!-- Objective lens (no filter) -->
+      <ellipse cx="350" cy="80" rx="12" ry="48" fill="#bfdbfe" stroke="#3b82f6" stroke-width="2.5"/>
+      <text x="350" y="150" text-anchor="middle" font-size="11" fill="#1d4ed8">物镜</text>
+
+      <!-- Both beams entering scope (no filter) -->
+      <line x1="362" y1="80" x2="540" y2="80" class="beam-red" fill="none"/>
+      <line x1="362" y1="92" x2="540" y2="92" class="beam-ir" fill="none"/>
+
+      <!-- Scope body -->
+      <rect x="540" y="50" width="200" height="68" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+      <text x="640" y="90" text-anchor="middle" font-size="13" font-weight="600" fill="#1a202c">🔭 望远镜镜筒</text>
+
+      <!-- X mark — red light enters -->
+      <text x="640" y="108" text-anchor="middle" font-size="11" fill="#dc2626">⚠ 可见红光进入</text>
+
+      <!-- Red leaking out label -->
+      <text x="430" y="68" text-anchor="middle" font-size="11" fill="#dc2626">635nm 红光</text>
+      <text x="430" y="108" text-anchor="middle" font-size="11" fill="#7c3aed">780nm IR</text>
+
+      <!-- Divider -->
+      <line x1="20" y1="175" x2="840" y2="175" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+      <!-- === WITH FILTER (bottom half) === -->
+      <text x="20" y="198" font-size="13" font-weight="600" fill="#059669">⬇ 加装长波通滤光片 — 红光被阻断</text>
+
+      <!-- Prism target bottom -->
+      <polygon points="50,230 80,270 20,270" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+      <text x="50" y="285" text-anchor="middle" font-size="11" fill="#92400e">棱镜</text>
+
+      <!-- Red beam (to be blocked) -->
+      <line x1="80" y1="248" x2="290" y2="248" class="beam-blocked" fill="none"/>
+      <!-- IR beam passes through -->
+      <line x1="80" y1="262" x2="290" y2="262" class="beam-ir" fill="none"/>
+
+      <!-- FILTER block -->
+      <rect x="292" y="210" width="18" height="76" rx="3" fill="#a78bfa" stroke="#7c3aed" stroke-width="2" class="filter-rect" opacity="0.85"/>
+      <text x="301" y="297" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">滤</text>
+      <text x="301" y="310" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">光</text>
+      <text x="301" y="323" text-anchor="middle" font-size="11" fill="#5b21b6" font-weight="700">片</text>
+
+      <!-- X for red beam blocked -->
+      <line x1="295" y1="242" x2="310" y2="254" stroke="#dc2626" stroke-width="3"/>
+      <line x1="310" y1="242" x2="295" y2="254" stroke="#dc2626" stroke-width="3"/>
+
+      <!-- IR passes through filter -->
+      <line x1="310" y1="262" x2="540" y2="262" class="beam-ir" fill="none"/>
+
+      <!-- Objective lens (with filter) -->
+      <ellipse cx="350" cy="252" rx="12" ry="48" fill="#bfdbfe" stroke="#3b82f6" stroke-width="2.5"/>
+      <text x="350" y="322" text-anchor="middle" font-size="11" fill="#1d4ed8">物镜</text>
+
+      <!-- Scope body -->
+      <rect x="540" y="220" width="200" height="68" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+      <text x="640" y="258" text-anchor="middle" font-size="13" font-weight="600" fill="#065f46">🔭 望远镜镜筒</text>
+      <text x="640" y="276" text-anchor="middle" font-size="11" fill="#059669">✓ 仅 IR 进入，测量正常</text>
+
+      <!-- Blocked red label with arrow down -->
+      <text x="301" y="200" text-anchor="middle" font-size="11" fill="#dc2626">🚫 阻断</text>
+
+      <!-- Labels -->
+      <text x="175" y="238" text-anchor="middle" font-size="11" fill="#dc2626">635nm 红光</text>
+      <text x="420" y="252" text-anchor="middle" font-size="11" fill="#7c3aed">780nm IR 通过</text>
+
+      <!-- Wavelength annotation for filter -->
+      <text x="200" y="330" text-anchor="middle" font-size="11" fill="#5b21b6">截止波长 ≤ 720nm</text>
+      <path d="M240,325 Q270,310 290,290" stroke="#5b21b6" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+      <!-- Arrow marker -->
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#5b21b6"/>
+        </marker>
+      </defs>
+    </svg>
+
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-line ir"></div>
+        <span>780nm ~ 950nm 近红外（IR）— ATRplus / EDM 测量光，肉眼不可见</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-line red"></div>
+        <span>635nm 可见红光 — EDM 无棱镜模式 / Pilot Beam，人眼可见</span>
+      </div>
+      <div class="legend-item">
+        <div style="width:36px;height:4px;background:linear-gradient(to right,#dc2626,rgba(220,38,38,0.1));border-radius:2px;"></div>
+        <span>635nm 红光被滤光片阻断</span>
+      </div>
+      <div class="legend-item">
+        <div style="width:16px;height:16px;background:#a78bfa;border-radius:3px;border:2px solid #7c3aed;"></div>
+        <span>长波通滤光片（截止波长 ≤ 720nm）</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 1: Structure -->
+<div class="panel" id="panel-1">
+  <div class="scene-container">
+    <div class="scene-title">安装结构示意 — 分解视图</div>
+    <svg class="structure-svg" viewBox="0 0 780 400" xmlns="http://www.w3.org/2000/svg">
+      <rect width="780" height="400" fill="#f8fafc" rx="12"/>
+
+      <!-- === Exploded view components === -->
+      <!-- Filter ring (leftmost) -->
+      <g transform="translate(30, 130)" class="explode-anim" style="animation-delay:0.1s">
+        <ellipse cx="60" cy="70" rx="55" ry="65" fill="none" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 3"/>
+        <ellipse cx="60" cy="70" rx="38" ry="45" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+        <!-- Filter glass representation -->
+        <ellipse cx="60" cy="70" rx="30" ry="36" fill="#c4b5fd" opacity="0.6"/>
+        <text x="60" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">① 长波通滤光片</text>
+        <text x="60" y="166" text-anchor="middle" font-size="10" fill="#7c3aed">Ø 45mm 光学玻璃</text>
+        <text x="60" y="178" text-anchor="middle" font-size="10" fill="#7c3aed">截止 ≤ 720nm</text>
+      </g>
+
+      <!-- Arrow -->
+      <text x="140" y="200" font-size="22" fill="#94a3b8">→</text>
+
+      <!-- Filter holder ring -->
+      <g transform="translate(165, 130)" class="explode-anim" style="animation-delay:0.25s">
+        <rect x="0" y="20" width="80" height="100" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+        <rect x="10" y="30" width="60" height="80" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+        <ellipse cx="40" cy="70" rx="28" ry="34" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="40" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">② 安装卡环</text>
+        <text x="40" y="154" text-anchor="middle" font-size="10" fill="#b45309">可拆卸铝合金</text>
+        <text x="40" y="166" text-anchor="middle" font-size="10" fill="#b45309">螺口固定</text>
+      </g>
+
+      <!-- Arrow -->
+      <text x="265" y="200" font-size="22" fill="#94a3b8">→</text>
+
+      <!-- Objective lens -->
+      <g transform="translate(295, 110)" class="explode-anim" style="animation-delay:0.4s">
+        <ellipse cx="50" cy="90" rx="45" ry="78" fill="#bfdbfe" stroke="#3b82f6" stroke-width="3"/>
+        <ellipse cx="50" cy="90" rx="30" ry="52" fill="#93c5fd" opacity="0.5"/>
+        <text x="50" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">③ 望远镜物镜</text>
+        <text x="50" y="199" text-anchor="middle" font-size="10" fill="#2563eb">Leica 原厂镜头</text>
+        <text x="50" y="211" text-anchor="middle" font-size="10" fill="#2563eb">不可修改</text>
+      </g>
+
+      <!-- Arrow -->
+      <text x="392" y="200" font-size="22" fill="#94a3b8">→</text>
+
+      <!-- Scope body -->
+      <g transform="translate(420, 90)" class="explode-anim" style="animation-delay:0.55s">
+        <rect x="0" y="0" width="160" height="120" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>
+        <rect x="16" y="14" width="128" height="92" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- Telescope cross hairs -->
+        <line x1="48" y1="60" x2="112" y2="60" stroke="#334155" stroke-width="1.5" opacity="0.4"/>
+        <line x1="80" y1="28" x2="80" y2="92" stroke="#334155" stroke-width="1.5" opacity="0.4"/>
+        <circle cx="80" cy="60" r="20" fill="none" stroke="#334155" stroke-width="1.5" opacity="0.4"/>
+        <text x="80" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">④ 镜筒主体</text>
+        <text x="80" y="150" text-anchor="middle" font-size="10" fill="#475569">ATR/EDM 传感器</text>
+        <text x="80" y="162" text-anchor="middle" font-size="10" fill="#475569">内部接收系统</text>
+      </g>
+
+      <!-- === Assembled view on right === -->
+      <text x="630" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#059669">组装效果</text>
+      <g transform="translate(590, 70)">
+        <!-- Scope body assembled -->
+        <rect x="20" y="0" width="100" height="80" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <!-- Objective lens -->
+        <ellipse cx="20" cy="40" rx="18" ry="36" fill="#bfdbfe" stroke="#3b82f6" stroke-width="2.5"/>
+        <!-- Filter holder -->
+        <rect x="-12" y="10" width="18" height="60" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <!-- Filter glass -->
+        <ellipse cx="-3" cy="40" rx="10" ry="28" fill="#c4b5fd" stroke="#7c3aed" stroke-width="2" opacity="0.85"/>
+
+        <!-- Beam path animation -->
+        <!-- Incoming red (blocked) -->
+        <line x1="-60" y1="35" x2="-15" y2="35" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="8 3"/>
+        <line x1="-60" y1="45" x2="-15" y2="45" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="8 3"/>
+        <!-- Red blocked indicator -->
+        <line x1="-13" y1="30" x2="-2" y2="40" stroke="#dc2626" stroke-width="2.5"/>
+        <line x1="-2" y1="30" x2="-13" y2="40" stroke="#dc2626" stroke-width="2.5"/>
+        <!-- IR passes -->
+        <line x1="9" y1="45" x2="40" y2="45" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="8 3"/>
+
+        <text x="-90" y="30" font-size="10" fill="#dc2626">635nm→</text>
+        <text x="-90" y="50" font-size="10" fill="#7c3aed">780nm→</text>
+        <text x="45" y="48" font-size="10" fill="#7c3aed">IR进入✓</text>
+      </g>
+
+      <!-- Callouts -->
+      <text x="630" y="280" text-anchor="middle" font-size="12" fill="#4a5568">安装方式：螺口旋入</text>
+      <text x="630" y="296" text-anchor="middle" font-size="12" fill="#4a5568">固定：无振动防松螺母</text>
+      <text x="630" y="312" text-anchor="middle" font-size="12" fill="#dc2626">⚠ 安装后须重新校正加常数</text>
+
+      <!-- Specs box -->
+      <rect x="485" y="310" width="280" height="75" rx="8" fill="white" stroke="#e2e8f0" stroke-width="1.5"/>
+      <text x="625" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3748">滤光片技术规格</text>
+      <text x="500" y="346" font-size="11" fill="#4a5568">截止波长：≤ 720nm（50% T 处）</text>
+      <text x="500" y="360" font-size="11" fill="#4a5568">780nm 透过率：≥ 90%（AR 膜）</text>
+      <text x="500" y="374" font-size="11" fill="#4a5568">平整度：λ/10 光学级 · 直径 45mm</text>
+    </svg>
+  </div>
+
+  <div class="two-col" style="margin-top:20px;">
+    <div class="card">
+      <h3>安装要点</h3>
+      <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>购置光学玻璃</strong>：截止波长 ≤ 720nm，λ/10 平整度，AR 增透膜，780nm 透过率 ≥ 90%</div></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>定制安装卡环</strong>：根据物镜口径（约 Ø40～50mm）定制铝合金螺口卡环</div></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>垂直安装</strong>：滤光片面法线必须与望远镜光轴平行，倾斜角 < 2' （弧分）</div></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>校正仪器</strong>：安装后重新测量和输入 EDM 加常数（Additive Constant）</div></div>
+    </div>
+    <div class="card">
+      <h3>优缺点评估</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+        <div style="padding:10px;background:#d1fae5;border-radius:8px;font-size:13px;color:#065f46;">
+          ✅ <strong>可拆卸</strong>：不需要时可取下，不影响原厂状态
+        </div>
+        <div style="padding:10px;background:#d1fae5;border-radius:8px;font-size:13px;color:#065f46;">
+          ✅ <strong>精度可控</strong>：高质量光学玻璃，校正后精度损失极小
+        </div>
+        <div style="padding:10px;background:#fef3c7;border-radius:8px;font-size:13px;color:#92400e;">
+          ⚠ <strong>需要校正</strong>：安装后必须重新校正 EDM 加常数
+        </div>
+        <div style="padding:10px;background:#fee2e2;border-radius:8px;font-size:13px;color:#991b1b;">
+          ❌ <strong>定制成本</strong>：需要定制安装环，约 300～800 元
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 2: Transmission Curve -->
+<div class="panel" id="panel-2">
+  <div class="scene-container">
+    <div class="scene-title">滤光片透过率曲线 — 波长 vs 透过率</div>
+    <div class="curve-area">
+      <svg class="curve-svg" viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="780" height="300" fill="#f8fafc" rx="10"/>
+        <!-- Grid lines -->
+        <g stroke="#e2e8f0" stroke-width="1">
+          <line x1="60" y1="20" x2="60" y2="260"/>
+          <line x1="60" y1="260" x2="750" y2="260"/>
+          <!-- Horizontal grid -->
+          <line x1="60" y1="68" x2="750" y2="68" stroke-dasharray="4 4"/>
+          <line x1="60" y1="116" x2="750" y2="116" stroke-dasharray="4 4"/>
+          <line x1="60" y1="164" x2="750" y2="164" stroke-dasharray="4 4"/>
+          <line x1="60" y1="212" x2="750" y2="212" stroke-dasharray="4 4"/>
+          <!-- Vertical grid -->
+          <line x1="185" y1="20" x2="185" y2="260" stroke-dasharray="4 4"/>
+          <line x1="310" y1="20" x2="310" y2="260" stroke-dasharray="4 4"/>
+          <line x1="435" y1="20" x2="435" y2="260" stroke-dasharray="4 4"/>
+          <line x1="560" y1="20" x2="560" y2="260" stroke-dasharray="4 4"/>
+          <line x1="685" y1="20" x2="685" y2="260" stroke-dasharray="4 4"/>
+        </g>
+        <!-- Y axis labels -->
+        <text x="50" y="24" text-anchor="end" font-size="11" fill="#718096">100%</text>
+        <text x="50" y="72" text-anchor="end" font-size="11" fill="#718096">80%</text>
+        <text x="50" y="120" text-anchor="end" font-size="11" fill="#718096">60%</text>
+        <text x="50" y="168" text-anchor="end" font-size="11" fill="#718096">40%</text>
+        <text x="50" y="216" text-anchor="end" font-size="11" fill="#718096">20%</text>
+        <text x="50" y="264" text-anchor="end" font-size="11" fill="#718096">0%</text>
+        <text x="20" y="145" text-anchor="middle" font-size="12" fill="#64748b" transform="rotate(-90,20,145)">透过率 T%</text>
+        <!-- X axis labels -->
+        <text x="62" y="275" text-anchor="middle" font-size="11" fill="#718096">400</text>
+        <text x="185" y="275" text-anchor="middle" font-size="11" fill="#718096">500</text>
+        <text x="310" y="275" text-anchor="middle" font-size="11" fill="#718096">600</text>
+        <text x="435" y="275" text-anchor="middle" font-size="11" fill="#718096">700</text>
+        <text x="560" y="275" text-anchor="middle" font-size="11" fill="#718096">800</text>
+        <text x="685" y="275" text-anchor="middle" font-size="11" fill="#718096">900</text>
+        <text x="405" y="292" text-anchor="middle" font-size="12" fill="#64748b">波长 (nm)</text>
+
+        <!-- Shaded regions -->
+        <rect x="62" y="20" width="310" height="240" fill="#fee2e2" opacity="0.25" rx="4"/>
+        <rect x="400" y="20" width="350" height="240" fill="#ede9fe" opacity="0.25" rx="4"/>
+
+        <!-- Region labels -->
+        <text x="200" y="42" text-anchor="middle" font-size="12" fill="#dc2626" font-weight="600">可见光阻断区</text>
+        <text x="575" y="42" text-anchor="middle" font-size="12" fill="#7c3aed" font-weight="600">IR 透过区</text>
+
+        <!-- Blocking curve (T≈0 for visible) -->
+        <path d="M62,260 L62,260 L300,260 Q330,260 350,240 Q380,140 400,64 L435,24 L750,24"
+              fill="none" stroke="#dc2626" stroke-width="3" class="blocking-curve" opacity="0"/>
+
+        <!-- Transmission curve (T≈0 below 720, T≈90% above 780) -->
+        <path d="M62,256 L300,256 Q340,256 360,240 Q390,140 410,60 L435,24 L750,22"
+              fill="none" stroke="#7c3aed" stroke-width="3.5" class="transmission-curve"/>
+        <path d="M62,256 L300,256 Q340,256 360,240 Q390,140 410,60 L435,24 L750,22 L750,260 L62,260 Z"
+              fill="url(#gradFill)" opacity="0.15"/>
+
+        <!-- Key wavelength markers -->
+        <!-- 635nm = x≈310 + (635-600)*1.25 = ~354 -->
+        <line x1="354" y1="20" x2="354" y2="260" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 3"/>
+        <text x="354" y="16" text-anchor="middle" font-size="10" fill="#dc2626" font-weight="700">635nm</text>
+        <!-- 720nm cutoff x = 310 + (720-600)*1.25 = ~460 -->
+        <line x1="460" y1="20" x2="460" y2="260" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="8 4"/>
+        <text x="460" y="16" text-anchor="middle" font-size="10" fill="#d97706" font-weight="700">720nm截止</text>
+        <!-- 780nm x = 310 + (780-600)*1.25 = ~535 -->
+        <line x1="535" y1="20" x2="535" y2="260" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 3"/>
+        <text x="535" y="16" text-anchor="middle" font-size="10" fill="#7c3aed" font-weight="700">780nm</text>
+
+        <!-- Dots at key points -->
+        <circle cx="354" cy="250" r="5" fill="#dc2626"/>
+        <circle cx="535" cy="29" r="5" fill="#7c3aed"/>
+
+        <!-- T value callouts -->
+        <text x="354" y="240" text-anchor="middle" font-size="10" fill="#dc2626">T < 1%</text>
+        <text x="580" y="35" font-size="10" fill="#7c3aed">T ≥ 90%</text>
+
+        <defs>
+          <linearGradient id="gradFill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#dc2626"/>
+            <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <div class="legend" style="margin-top:16px;">
+      <div class="legend-item"><div class="legend-line red"></div><span>635nm 可见红光 → 透过率 &lt; 1%（被阻断）</span></div>
+      <div class="legend-item"><div class="legend-line ir"></div><span>780nm ~ 950nm IR → 透过率 ≥ 90%（正常通过）</span></div>
+      <div class="legend-item"><div style="width:20px;height:4px;background:#f59e0b;border-radius:2px;"></div><span>720nm 截止波长（50% 透过率点）</span></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:20px;">
+    <div class="card">
+      <h3>为什么选择截止波长 ≤ 720nm？</h3>
+      <p style="font-size:13px;color:#4a5568;line-height:1.7;">
+        EDM 可见红光为 635nm，需要被充分阻断（T &lt; 1%）。<br>
+        ATRplus / EDM 棱镜模式使用 780～950nm IR，需要高透过。<br>
+        720nm 截止点在两者之间留有 <strong>60nm 安全裕量</strong>，确保可见光被完全阻断的同时 IR 不受影响。
+      </p>
+    </div>
+    <div class="card">
+      <h3>推荐滤光片产品类型</h3>
+      <p style="font-size:13px;color:#4a5568;line-height:1.7;">
+        <strong>类型：</strong> RG715 或 OG665 色玻璃滤光片<br>
+        <strong>规格：</strong> 直径 40～50mm，厚度 2～4mm<br>
+        <strong>厂商：</strong> 肖特（SCHOTT）、欧普托（OPTUX）<br>
+        <strong>增透膜：</strong> 双面 AR 膜，780nm 透过率 &gt; 95%
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Panel 3: Accuracy Impact -->
+<div class="panel" id="panel-3">
+  <div class="accuracy-grid">
+    <div class="acc-card warn count-anim" style="animation-delay:0.1s">
+      <div class="label">EDM 零点偏差（未校正）</div>
+      <div class="value">~1.0 <span class="unit">mm</span></div>
+      <div class="desc">3mm 玻璃（n=1.5）引入约 1mm 固定光程差，为<strong>系统性偏差</strong>，可完全校正</div>
+    </div>
+    <div class="acc-card ok count-anim" style="animation-delay:0.2s">
+      <div class="label">EDM 精度（校正后）</div>
+      <div class="value">0.6 <span class="unit">mm + 1ppm</span></div>
+      <div class="desc">重新校正加常数后，精度恢复至 TM50/TM60 原厂规格，无损失</div>
+    </div>
+    <div class="acc-card ok count-anim" style="animation-delay:0.3s">
+      <div class="label">角度测量影响</div>
+      <div class="value">&lt; 0.1 <span class="unit">"（弧秒）</span></div>
+      <div class="desc">λ/10 光学级玻璃平整度极高，对角度测量影响可忽略不计</div>
+    </div>
+    <div class="acc-card info count-anim" style="animation-delay:0.4s">
+      <div class="label">ATRplus 自动对准精度</div>
+      <div class="value">&lt; 0.2 <span class="unit">"增量</span></div>
+      <div class="desc">均匀玻璃不改变 IR 光斑质心位置，ATRplus 识别精度基本不受影响</div>
+    </div>
+    <div class="acc-card warn count-anim" style="animation-delay:0.5s">
+      <div class="label">信号强度损失</div>
+      <div class="value">~8 <span class="unit">%</span></div>
+      <div class="desc">无 AR 膜时每面反射约 4%，共损失 8%；选 AR 膜后损失 &lt; 1%，可忽略</div>
+    </div>
+    <div class="acc-card ok count-anim" style="animation-delay:0.6s">
+      <div class="label">有效测量距离</div>
+      <div class="value">~3300 <span class="unit">m</span></div>
+      <div class="desc">AR 膜玻璃信号损失 &lt; 1%，有效测程从 3500m 降至约 3400～3500m，几乎无影响</div>
+    </div>
+  </div>
+
+  <div class="steps" style="margin-top:20px;">
+    <h3>精度影响原理说明</h3>
+    <div class="step-item" style="animation-delay:0.1s">
+      <div class="step-num">📐</div>
+      <div class="step-text">
+        <strong>光程差公式</strong>：插入厚度 d 折射率 n 的玻璃，附加光程 = d × (1 - 1/n)。例：3mm 玻璃 n=1.5 → 附加光程 ≈ 1.0mm。这是 EDM 读数偏大 1.0mm 的原因，但该偏差极为稳定，通过仪器加常数校正即可完全消除。
+      </div>
+    </div>
+    <div class="step-item" style="animation-delay:0.2s">
+      <div class="step-num">📏</div>
+      <div class="step-text">
+        <strong>角度误差来源</strong>：若玻璃不够平，光线折射方向存在差异，导致角度测量误差。λ/10 级平整度（约 0.06μm 波面误差）在 100m 距离处产生的角度误差远小于 0.1"，比 TM60 的 0.5" 精度小一个数量级。
+      </div>
+    </div>
+    <div class="step-item" style="animation-delay:0.3s">
+      <div class="step-num">🎯</div>
+      <div class="step-text">
+        <strong>ATR 质心不受影响</strong>：ATRplus 通过计算 IR 光斑的质心位置确定棱镜方向。均匀平整的光学玻璃对光束整体平移，不改变光斑质心在传感器上的相对位置，因此 ATR 对准精度理论上不受影响。
+      </div>
+    </div>
+    <div class="step-item" style="animation-delay:0.4s">
+      <div class="step-num">✅</div>
+      <div class="step-text">
+        <strong>综合评估</strong>：使用光学精度滤光片并重新校正后，各项精度指标均可保持在 TM50/TM60 原厂技术规格内。<span class="tag tag-green">推荐方案</span> 适用于变形监测等高精度应用场景。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+
+// Animate elements on tab switch
+document.querySelectorAll('.tab').forEach((tab, i) => {
+  tab.addEventListener('click', () => {
+    // re-trigger animations
+    const panel = document.getElementById('panel-' + i);
+    panel.querySelectorAll('.count-anim').forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = '';
+    });
+    if(i === 2) {
+      const tc = panel.querySelector('.transmission-curve');
+      if(tc) {
+        tc.style.animation = 'none';
+        tc.offsetHeight;
+        tc.style.animation = 'drawPath 2s ease-out 0.3s forwards';
+      }
+    }
+  });
+});
+</script>
+</body>
+</html>
