@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>棱镜3D模型草图（修正版）</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f0f4f8;
+    color: #1a2a3a;
+    font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+  h1 { font-size: 20px; color: #1565c0; margin-bottom: 4px; text-align:center; }
+  .subtitle { font-size: 12px; color: #5a7fa8; margin-bottom: 32px; text-align:center; }
+
+  .layout { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 200px;
+  }
+  .card h3 { font-size: 13px; color: #5a7fa8; margin-bottom: 16px; letter-spacing:1px; }
+
+  svg text { font-size: 11px; font-family: 'PingFang SC', sans-serif; }
+
+  .section { width: 100%; max-width: 900px; margin: 32px auto 0; }
+  .section h2 { font-size: 15px; color: #1565c0; margin-bottom: 16px; border-left: 3px solid #1565c0; padding-left: 10px; }
+
+  .geo-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .geo-table th { background: #e3eaf5; color: #1a2a3a; padding: 8px 12px; text-align:left; font-weight:600; }
+  .geo-table td { padding: 8px 12px; border-bottom: 1px solid #e8eef5; }
+  .geo-table tr:hover td { background: #f5f8ff; }
+  .geo-tag { display:inline-block; background:#e3eaf5; border-radius:4px; padding:2px 8px; font-size:11px; color:#1565c0; font-family:monospace; }
+
+  .states { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-top: 24px; }
+  .state-card { background:#fff; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.08); padding:16px 20px; text-align:center; min-width:140px; }
+  .state-card .label { font-size:12px; color:#5a7fa8; margin-top:8px; }
+  .state-card .desc { font-size:11px; color:#8aa; margin-top:4px; }
+
+  .note { background:#fffbe6; border:1px solid #ffe082; border-radius:8px; padding:12px 16px; font-size:12px; color:#7a5a00; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h1>棱镜 3D 模型草图（修正版）</h1>
+<p class="subtitle">镜面垂直朝向全站仪 · 底座水平放置 · 镜面与底座互相垂直</p>
+
+<div class="layout">
+
+  <!-- 正视图 (从全站仪方向看) -->
+  <div class="card">
+    <h3>正视图（面向全站仪）</h3>
+    <svg width="160" height="220" viewBox="0 0 160 220">
+      <!-- 底座（从正面看是横向椭圆） -->
+      <ellipse cx="80" cy="195" rx="38" ry="10" fill="#b0bec5" stroke="#455a64" stroke-width="1.5"/>
+      <text x="80" y="212" text-anchor="middle" fill="#546e7a">底座（水平）</text>
+
+      <!-- 柱体 -->
+      <rect x="75" y="115" width="10" height="82" fill="#90a4ae" stroke="#455a64" stroke-width="1"/>
+
+      <!-- 镜面圆盘（正面是圆形） -->
+      <circle cx="80" cy="88" r="42" fill="#b3e5fc" stroke="#0288d1" stroke-width="2.5"/>
+      <!-- 内圈 -->
+      <circle cx="80" cy="88" r="28" fill="none" stroke="#0288d1" stroke-width="1.5" stroke-dasharray="4,2"/>
+      <!-- 外边框 -->
+      <circle cx="80" cy="88" r="42" fill="none" stroke="#01579b" stroke-width="3"/>
+
+      <!-- 反光纹理线 -->
+      <line x1="50" y1="58" x2="110" y2="118" stroke="#4fc3f7" stroke-width="0.8" opacity="0.5"/>
+      <line x1="42" y1="78" x2="118" y2="98" stroke="#4fc3f7" stroke-width="0.8" opacity="0.5"/>
+      <line x1="50" y1="118" x2="110" y2="58" stroke="#4fc3f7" stroke-width="0.8" opacity="0.5"/>
+
+      <!-- 镜面标注 -->
+      <text x="80" y="88" text-anchor="middle" dominant-baseline="middle" fill="#01579b" font-weight="bold" font-size="10">镜面</text>
+      <text x="135" y="52" fill="#0288d1" font-size="10">外框</text>
+      <line x1="122" y1="56" x2="115" y2="62" stroke="#0288d1" stroke-width="1"/>
+      <text x="135" y="70" fill="#0288d1" font-size="10">内框</text>
+      <line x1="125" y1="72" x2="110" y2="76" stroke="#0288d1" stroke-width="1"/>
+
+      <!-- 柱体标注 -->
+      <text x="5" y="160" fill="#546e7a" font-size="10">柱体</text>
+      <line x1="30" y1="158" x2="72" y2="155" stroke="#546e7a" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- 侧视图 -->
+  <div class="card">
+    <h3>侧视图（90°侧面）</h3>
+    <svg width="160" height="220" viewBox="0 0 160 220">
+      <!-- 底座（侧面是长方形/椭圆） -->
+      <ellipse cx="80" cy="195" rx="38" ry="10" fill="#b0bec5" stroke="#455a64" stroke-width="1.5"/>
+
+      <!-- 柱体 -->
+      <rect x="75" y="115" width="10" height="82" fill="#90a4ae" stroke="#455a64" stroke-width="1"/>
+
+      <!-- 镜面从侧面看：只有厚度，是一个薄圆柱侧面 -->
+      <!-- 外圆环侧面 -->
+      <ellipse cx="80" cy="73" rx="42" ry="8" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5"/>
+      <rect x="38" y="73" width="84" height="30" fill="#b0bec5" stroke="#455a64" stroke-width="1"/>
+      <ellipse cx="80" cy="103" rx="42" ry="8" fill="#b0bec5" stroke="#455a64" stroke-width="1.5"/>
+
+      <!-- 镜面圆盘从侧面：薄片 -->
+      <ellipse cx="80" cy="68" rx="28" ry="5" fill="#81d4fa" stroke="#0288d1" stroke-width="1.5"/>
+      <rect x="52" y="68" width="56" height="14" fill="#81d4fa" stroke="#0288d1" stroke-width="1"/>
+      <ellipse cx="80" cy="82" rx="28" ry="5" fill="#4fc3f7" stroke="#0288d1" stroke-width="1.5"/>
+
+      <!-- 标注 -->
+      <text x="130" y="77" fill="#455a64" font-size="10">外框厚</text>
+      <line x1="128" y1="82" x2="122" y2="88" stroke="#455a64" stroke-width="1"/>
+      <text x="130" y="72" fill="#0288d1" font-size="10">镜面</text>
+      <line x1="128" y1="75" x2="110" y2="76" stroke="#0288d1" stroke-width="1"/>
+
+      <!-- 90度角标注 -->
+      <path d="M 80 115 L 80 100 L 65 100" fill="none" stroke="#e53935" stroke-width="1.5"/>
+      <text x="28" y="108" fill="#e53935" font-size="11" font-weight="bold">90°</text>
+      <text x="28" y="120" fill="#e53935" font-size="9">镜面⊥底座</text>
+
+      <text x="5" y="200" fill="#546e7a" font-size="10">底座（水平）</text>
+    </svg>
+  </div>
+
+  <!-- 3D透视草图 -->
+  <div class="card">
+    <h3>3D 透视示意</h3>
+    <canvas id="c3d" width="180" height="220"></canvas>
+  </div>
+</div>
+
+<!-- Three.js 几何体说明 -->
+<div class="section">
+  <h2>Three.js 几何体构成</h2>
+  <table class="geo-table">
+    <tr>
+      <th>部件</th>
+      <th>几何体</th>
+      <th>方向</th>
+      <th>颜色</th>
+      <th>备注</th>
+    </tr>
+    <tr>
+      <td>反射镜面</td>
+      <td><span class="geo-tag">CylinderGeometry</span>（极薄）</td>
+      <td>竖直（绕X轴旋转90°）</td>
+      <td>#b3e5fc 蓝白</td>
+      <td>radiusTop=1, radiusBot=1, height=0.08</td>
+    </tr>
+    <tr>
+      <td>外边框</td>
+      <td><span class="geo-tag">TorusGeometry</span></td>
+      <td>竖直（绕X轴旋转90°）</td>
+      <td>#0288d1 深蓝</td>
+      <td>radius=1.05, tube=0.08</td>
+    </tr>
+    <tr>
+      <td>内装饰环</td>
+      <td><span class="geo-tag">TorusGeometry</span></td>
+      <td>竖直（绕X轴旋转90°）</td>
+      <td>#4fc3f7 浅蓝</td>
+      <td>radius=0.65, tube=0.04</td>
+    </tr>
+    <tr>
+      <td>支撑柱</td>
+      <td><span class="geo-tag">CylinderGeometry</span></td>
+      <td>竖直（默认Y轴）</td>
+      <td>#78909c 灰</td>
+      <td>radiusTop=0.15, radiusBot=0.2, height=1.2</td>
+    </tr>
+    <tr>
+      <td>底座</td>
+      <td><span class="geo-tag">CylinderGeometry</span></td>
+      <td>水平（默认Y轴，扁平）</td>
+      <td>#546e7a 深灰</td>
+      <td>radius=0.6, height=0.15</td>
+    </tr>
+  </table>
+
+  <div class="note">
+    <strong>关键修正：</strong>镜面（含外框、内框）所在平面是 <strong>竖直面</strong>（面向全站仪方向），底座所在平面是 <strong>水平面</strong>，两者互相垂直（90°）。
+    在 Three.js 中，圆盘和圆环默认在 XZ 水平面内，需要 <code>rotation.x = Math.PI / 2</code> 使其竖立。
+  </div>
+</div>
+
+<!-- Hover 状态 -->
+<div class="section">
+  <h2>Hover / 交互状态</h2>
+  <div class="states">
+    <div class="state-card">
+      <svg width="80" height="110" viewBox="0 0 80 110">
+        <ellipse cx="40" cy="100" rx="20" ry="5" fill="#b0bec5" stroke="#455a64" stroke-width="1"/>
+        <rect x="37" y="55" width="6" height="46" fill="#90a4ae" stroke="#455a64" stroke-width="0.8"/>
+        <circle cx="40" cy="38" r="22" fill="#b3e5fc" stroke="#0288d1" stroke-width="2"/>
+        <circle cx="40" cy="38" r="14" fill="none" stroke="#4fc3f7" stroke-width="1" stroke-dasharray="3,2"/>
+      </svg>
+      <div class="label">默认状态</div>
+      <div class="desc">青蓝色 · 无发光</div>
+    </div>
+    <div class="state-card">
+      <svg width="80" height="110" viewBox="0 0 80 110">
+        <ellipse cx="40" cy="100" rx="20" ry="5" fill="#b0bec5" stroke="#455a64" stroke-width="1"/>
+        <rect x="37" y="55" width="6" height="46" fill="#90a4ae"/>
+        <!-- glow -->
+        <circle cx="40" cy="38" r="28" fill="none" stroke="#00e5ff" stroke-width="4" opacity="0.25"/>
+        <circle cx="40" cy="38" r="25" fill="none" stroke="#00e5ff" stroke-width="2" opacity="0.4"/>
+        <!-- prism slightly larger -->
+        <circle cx="40" cy="38" r="24" fill="#80deea" stroke="#00e5ff" stroke-width="2.5"/>
+        <circle cx="40" cy="38" r="15" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3,2"/>
+      </svg>
+      <div class="label">Hover 状态</div>
+      <div class="desc">亮青色 · 发光光晕 · 放大1.3×</div>
+    </div>
+    <div class="state-card">
+      <svg width="80" height="110" viewBox="0 0 80 110">
+        <ellipse cx="40" cy="100" rx="20" ry="5" fill="#b0bec5" stroke="#455a64" stroke-width="1"/>
+        <rect x="37" y="55" width="6" height="46" fill="#90a4ae"/>
+        <!-- gold glow -->
+        <circle cx="40" cy="38" r="28" fill="none" stroke="#ffcc00" stroke-width="4" opacity="0.3"/>
+        <circle cx="40" cy="38" r="24" fill="#fff9c4" stroke="#ffcc00" stroke-width="2.5"/>
+        <circle cx="40" cy="38" r="15" fill="none" stroke="#ffcc00" stroke-width="1.5"/>
+      </svg>
+      <div class="label">选中（固定）</div>
+      <div class="desc">金色 · Tooltip 固定显示</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 简单透视3D草图
+const c = document.getElementById('c3d');
+const ctx = c.getContext('2d');
+const W = c.width, H = c.height;
+ctx.clearRect(0,0,W,H);
+
+function proj(x3,y3,z3, cx=90, cy=130, scale=28) {
+  // 简单等轴侧投影
+  const px = cx + (x3 - z3) * 0.7 * scale / 28;
+  const py = cy + (- y3 + (x3 + z3) * 0.35) * scale / 28;
+  return [px, py];
+}
+
+// 底座（水平圆） - 椭圆
+ctx.save();
+ctx.strokeStyle = '#455a64';
+ctx.fillStyle = '#b0bec5';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.ellipse(90, 185, 32, 10, -0.2, 0, Math.PI*2);
+ctx.fill(); ctx.stroke();
+ctx.restore();
+
+// 柱体
+ctx.save();
+ctx.strokeStyle = '#546e7a';
+ctx.fillStyle = '#90a4ae';
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.rect(85, 110, 10, 75);
+ctx.fill(); ctx.stroke();
+ctx.restore();
+
+// 镜面（竖直圆——椭圆模拟透视）
+// 竖直圆在透视下是一个竖立的椭圆
+ctx.save();
+ctx.strokeStyle = '#0288d1';
+ctx.fillStyle = '#b3e5fc';
+ctx.lineWidth = 2.5;
+// 外框圆（竖直椭圆）
+ctx.beginPath();
+ctx.ellipse(90, 75, 22, 38, 0.15, 0, Math.PI*2);
+ctx.fill(); ctx.stroke();
+// 内装饰圆
+ctx.strokeStyle = '#4fc3f7';
+ctx.lineWidth = 1.2;
+ctx.setLineDash([3,2]);
+ctx.beginPath();
+ctx.ellipse(90, 75, 14, 24, 0.15, 0, Math.PI*2);
+ctx.stroke();
+ctx.setLineDash([]);
+// 反光线
+ctx.strokeStyle = '#81d4fa';
+ctx.lineWidth = 0.6;
+ctx.globalAlpha = 0.5;
+ctx.beginPath(); ctx.moveTo(72,55); ctx.lineTo(108,96); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(68,75); ctx.lineTo(112,76); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(72,96); ctx.lineTo(108,55); ctx.stroke();
+ctx.globalAlpha = 1;
+ctx.restore();
+
+// 标注线
+ctx.font = '10px PingFang SC,sans-serif';
+ctx.fillStyle = '#0288d1';
+ctx.fillText('镜面（竖直）', 115, 75);
+ctx.strokeStyle = '#0288d1';
+ctx.lineWidth = 0.8;
+ctx.beginPath(); ctx.moveTo(113,75); ctx.lineTo(105,78); ctx.stroke();
+
+ctx.fillStyle = '#546e7a';
+ctx.fillText('底座（水平）', 115, 190);
+ctx.beginPath(); ctx.moveTo(113,188); ctx.lineTo(108,186); ctx.stroke();
+
+// 90°角标注
+ctx.strokeStyle = '#e53935';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(90,110);
+ctx.lineTo(90,98);
+ctx.lineTo(78,98);
+ctx.stroke();
+ctx.fillStyle = '#e53935';
+ctx.fillText('90°', 58, 96);
+</script>
+
+</body>
+</html>

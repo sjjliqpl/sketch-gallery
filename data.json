@@ -98,6 +98,20 @@
           "file": "projects/total-station/report.html",
           "date": "2026-05-26",
           "summary": "徕卡TM50/TM60可见红光来源分析与消除方案的完整中文技术报告，含9个章节：测量原理、光源分析、软件操作指南（含GeoCOM命令）、外部滤光精度影响量化及推荐配置清单。"
+        },
+        {
+          "id": "prism-model",
+          "title": "棱镜3D模型草图",
+          "file": "projects/total-station/prism-model.html",
+          "date": "2026-05-28",
+          "summary": "全站仪棱镜反射器的3D模型设计草图，包含正视图、侧视图和Three.js几何体构成说明，以及默认/Hover/选中三种状态效果。"
+        },
+        {
+          "id": "station-model",
+          "title": "全站仪 3D 模型设计草图",
+          "file": "projects/total-station/station-model.html",
+          "date": "2026-05-28",
+          "summary": "全站仪三维模型拆解草图，展示正视图、侧视图、3D透视及Three.js几何体清单。包含三脚架、基座、主机身、左右支架、望远镜等部件的构建方案。"
         }
       ]
     }

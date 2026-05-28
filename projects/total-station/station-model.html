@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>全站仪 3D 模型草图</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0a0f1e; color: #e0f7fa; font-family: 'Microsoft YaHei', sans-serif; padding: 20px; }
+h1 { text-align: center; color: #00e5c8; font-size: 20px; margin-bottom: 6px; letter-spacing: 2px; }
+.subtitle { text-align: center; color: #4dd0e1; font-size: 13px; margin-bottom: 24px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; max-width: 1100px; margin: 0 auto 24px; }
+.card { background: #0d1a2e; border: 1px solid #1a5a6a; border-radius: 8px; padding: 16px; }
+.card h3 { color: #00e5c8; font-size: 13px; margin-bottom: 12px; text-align: center; border-bottom: 1px solid #1a3a4a; padding-bottom: 8px; }
+
+/* SVG drawings */
+svg { display: block; margin: 0 auto; }
+
+/* 3D CSS perspective box */
+.perspective-wrap { display: flex; justify-content: center; align-items: center; height: 260px; perspective: 600px; }
+.station-3d { position: relative; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(30deg); animation: spin 12s linear infinite; }
+@keyframes spin { from { transform: rotateX(-20deg) rotateY(0deg); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+
+/* geometry table */
+.geo-table { width: 100%; border-collapse: collapse; font-size: 12px; max-width: 1100px; margin: 0 auto; }
+.geo-table th { background: #0d2a3a; color: #00e5c8; padding: 8px 10px; text-align: left; border: 1px solid #1a5a6a; }
+.geo-table td { padding: 7px 10px; border: 1px solid #1a3a4a; color: #b2ebf2; vertical-align: middle; }
+.geo-table tr:nth-child(even) td { background: #0a1a28; }
+.tag { display: inline-block; background: #0d2a3a; border: 1px solid #00e5c8; color: #00e5c8; border-radius: 3px; padding: 1px 6px; font-size: 11px; margin: 1px; }
+.color-dot { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+</style>
+</head>
+<body>
+
+<h1>全站仪（Total Station）3D 模型设计草图</h1>
+<p class="subtitle">Three.js 几何体拆解 · 正视图 · 侧视图 · 3D 透视</p>
+
+<div class="grid">
+
+  <!-- 正视图 -->
+  <div class="card">
+    <h3>正视图（Front View）</h3>
+    <svg width="200" height="260" viewBox="0 0 200 260">
+      <!-- 三脚架三条腿 -->
+      <line x1="100" y1="220" x2="30"  y2="255" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="100" y1="220" x2="100" y2="255" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="100" y1="220" x2="170" y2="255" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+      <!-- 三脚架脚垫 -->
+      <ellipse cx="30"  cy="255" rx="6" ry="3" fill="#37474f"/>
+      <ellipse cx="100" cy="255" rx="6" ry="3" fill="#37474f"/>
+      <ellipse cx="170" cy="255" rx="6" ry="3" fill="#37474f"/>
+      <!-- 三脚架顶部连接盘 -->
+      <ellipse cx="100" cy="220" rx="22" ry="6" fill="#4a9ede" opacity="0.8"/>
+
+      <!-- 基座（整平座） -->
+      <rect x="74" y="195" width="52" height="12" rx="3" fill="#4a9ede" opacity="0.9"/>
+      <rect x="70" y="200" width="60" height="6"  rx="2" fill="#3a8ece"/>
+
+      <!-- 主机身（照准部） -->
+      <rect x="72" y="140" width="56" height="52" rx="4" fill="#1a5a8a"/>
+      <!-- 机身侧面阴影 -->
+      <rect x="72" y="140" width="8"  height="52" rx="2" fill="#0d3a5a" opacity="0.5"/>
+      <!-- 显示屏 -->
+      <rect x="120" y="150" width="6" height="18" rx="1" fill="#00e5c8" opacity="0.7"/>
+      <!-- 操作面板指示 -->
+      <rect x="80"  y="153" width="28" height="14" rx="2" fill="#0d2a4a" stroke="#00e5c8" stroke-width="0.8"/>
+      <text x="94" y="163" fill="#00e5c8" font-size="7" text-anchor="middle">DISPLAY</text>
+
+      <!-- 左支架 -->
+      <rect x="72" y="110" width="10" height="38" rx="2" fill="#1565a0"/>
+      <!-- 右支架 -->
+      <rect x="118" y="110" width="10" height="38" rx="2" fill="#1565a0"/>
+
+      <!-- 望远镜（水平） -->
+      <rect x="62" y="112" width="76" height="16" rx="8" fill="#0d3a6a" stroke="#4a9ede" stroke-width="1.5"/>
+      <!-- 目镜端（左） -->
+      <ellipse cx="64" cy="120" rx="7" ry="9" fill="#0a2a5a" stroke="#4a9ede" stroke-width="1"/>
+      <!-- 物镜端（右） -->
+      <ellipse cx="136" cy="120" rx="9" ry="7" fill="#0a2a5a" stroke="#4a9ede" stroke-width="1"/>
+      <ellipse cx="136" cy="120" rx="5" ry="4" fill="#00e5c8" opacity="0.3"/>
+
+      <!-- 标注线 -->
+      <line x1="5" y1="120" x2="62" y2="120" stroke="#4dd0e1" stroke-width="0.5" stroke-dasharray="3,2"/>
+      <text x="4" y="118" fill="#4dd0e1" font-size="9" text-anchor="start">望远镜</text>
+      <line x1="195" y1="148" x2="128" y2="148" stroke="#4dd0e1" stroke-width="0.5" stroke-dasharray="3,2"/>
+      <text x="196" y="150" fill="#4dd0e1" font-size="9" text-anchor="end">主机身</text>
+      <line x1="195" y1="200" x2="130" y2="200" stroke="#4dd0e1" stroke-width="0.5" stroke-dasharray="3,2"/>
+      <text x="196" y="202" fill="#4dd0e1" font-size="9" text-anchor="end">基座</text>
+      <line x1="5" y1="237" x2="78" y2="225" stroke="#4dd0e1" stroke-width="0.5" stroke-dasharray="3,2"/>
+      <text x="4" y="235" fill="#4dd0e1" font-size="9" text-anchor="start">三脚架</text>
+    </svg>
+  </div>
+
+  <!-- 侧视图 -->
+  <div class="card">
+    <h3>侧视图（Side View）</h3>
+    <svg width="200" height="260" viewBox="0 0 200 260">
+      <!-- 三脚架（侧面看两条腿） -->
+      <line x1="100" y1="220" x2="50"  y2="255" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="100" y1="220" x2="150" y2="255" stroke="#546e7a" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="50"  cy="255" rx="6" ry="3" fill="#37474f"/>
+      <ellipse cx="150" cy="255" rx="6" ry="3" fill="#37474f"/>
+      <!-- 三脚架顶盘 -->
+      <ellipse cx="100" cy="220" rx="22" ry="6" fill="#4a9ede" opacity="0.8"/>
+      <!-- 基座 -->
+      <rect x="76" y="195" width="48" height="12" rx="3" fill="#4a9ede" opacity="0.9"/>
+      <!-- 主机身（侧面，稍厚） -->
+      <rect x="72" y="140" width="56" height="52" rx="4" fill="#1a5a8a"/>
+      <!-- 顶部把手/旋钮 -->
+      <rect x="88" y="133" width="24" height="9" rx="3" fill="#0d3a6a" stroke="#4a9ede" stroke-width="1"/>
+      <!-- 左支架（侧面看厚度） -->
+      <rect x="82" y="110" width="36" height="38" rx="2" fill="#1565a0" opacity="0.7"/>
+      <rect x="82" y="110" width="36" height="6"  rx="2" fill="#1a7abe"/>
+      <!-- 望远镜（侧面，看圆截面） -->
+      <ellipse cx="100" cy="120" rx="10" ry="14" fill="#0d3a6a" stroke="#4a9ede" stroke-width="1.5"/>
+      <ellipse cx="100" cy="120" rx="5"  ry="6"  fill="#0a2a5a"/>
+      <ellipse cx="100" cy="120" rx="3"  ry="4"  fill="#00e5c8" opacity="0.3"/>
+      <!-- 竖直旋转轴指示 -->
+      <line x1="100" y1="98" x2="100" y2="145" stroke="#00e5c8" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.6"/>
+      <text x="108" y="102" fill="#00e5c8" font-size="8">竖轴</text>
+      <!-- 水平旋转轴指示 -->
+      <line x1="68" y1="120" x2="132" y2="120" stroke="#4dd0e1" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.6"/>
+      <text x="134" y="123" fill="#4dd0e1" font-size="8">横轴</text>
+    </svg>
+  </div>
+
+  <!-- 3D 透视 -->
+  <div class="card">
+    <h3>3D 透视（CSS 动画预览）</h3>
+    <div class="perspective-wrap">
+      <svg width="180" height="240" viewBox="-90 -120 180 240" style="overflow:visible">
+        <defs>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 三脚架 -->
+        <line x1="0" y1="90"  x2="-55" y2="118" stroke="#546e7a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="0" y1="90"  x2="55"  y2="118" stroke="#546e7a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="0" y1="90"  x2="0"   y2="118" stroke="#546e7a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="-55" cy="118" r="5" fill="#37474f"/>
+        <circle cx="55"  cy="118" r="5" fill="#37474f"/>
+        <circle cx="0"   cy="118" r="5" fill="#37474f"/>
+
+        <!-- 顶盘 -->
+        <ellipse cx="0" cy="88" rx="24" ry="7" fill="#4a9ede" opacity="0.85"/>
+
+        <!-- 基座 -->
+        <rect x="-26" y="68" width="52" height="14" rx="3" fill="#3a8ece"/>
+
+        <!-- 主机身 -->
+        <!-- 右侧面 -->
+        <polygon points="26,20 36,26 36,68 26,68" fill="#0d3a6a"/>
+        <!-- 顶面 -->
+        <polygon points="-26,20 26,20 36,26 -16,26" fill="#1e6aaa"/>
+        <!-- 正面 -->
+        <rect x="-26" y="20" width="52" height="48" rx="3" fill="#1a5a8a"/>
+        <!-- 显示屏 -->
+        <rect x="14" y="28" width="8" height="22" rx="1" fill="#00e5c8" opacity="0.6" filter="url(#glow)"/>
+        <!-- 面板 -->
+        <rect x="-20" y="30" width="32" height="16" rx="2" fill="#0d2a4a" stroke="#00e5c8" stroke-width="0.8" opacity="0.8"/>
+
+        <!-- 左支架 -->
+        <rect x="-26" y="-8" width="10" height="32" rx="2" fill="#1565a0"/>
+        <!-- 右支架 -->
+        <rect x="16"  y="-8" width="10" height="32" rx="2" fill="#1565a0"/>
+
+        <!-- 望远镜 -->
+        <rect x="-38" y="-15" width="76" height="18" rx="9" fill="#0d3a6a" stroke="#4a9ede" stroke-width="1.5"/>
+        <!-- 目镜 -->
+        <ellipse cx="-36" cy="-6" rx="8" ry="10" fill="#0a2a5a" stroke="#4a9ede" stroke-width="1.2"/>
+        <!-- 物镜 -->
+        <ellipse cx="36" cy="-6" rx="10" ry="8" fill="#0a2a5a" stroke="#4a9ede" stroke-width="1.2"/>
+        <ellipse cx="36" cy="-6" rx="5" ry="4" fill="#00e5c8" opacity="0.4" filter="url(#glow)"/>
+
+        <!-- 顶部把手 -->
+        <rect x="-12" y="-28" width="24" height="10" rx="3" fill="#0d3a6a" stroke="#4a9ede" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js 几何体拆解 -->
+<table class="geo-table">
+  <thead>
+    <tr>
+      <th>部件</th>
+      <th>Three.js 几何体</th>
+      <th>关键参数（单位尺寸）</th>
+      <th>位置 / 旋转</th>
+      <th>颜色</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>三脚架腿 × 3</td>
+      <td><span class="tag">CylinderGeometry</span></td>
+      <td>r=0.06, h=2.0, seg=8</td>
+      <td>绕 X/Z 轴各倾斜 25°，向外展开 120° 间隔，底部 y=-1.8</td>
+      <td><span class="color-dot" style="background:#546e7a"></span>#546e7a 灰蓝</td>
+    </tr>
+    <tr>
+      <td>脚垫 × 3</td>
+      <td><span class="tag">CylinderGeometry</span></td>
+      <td>r=0.15, h=0.08, seg=8</td>
+      <td>三条腿底端，水平放置</td>
+      <td><span class="color-dot" style="background:#37474f"></span>#37474f 深灰</td>
+    </tr>
+    <tr>
+      <td>三脚架顶盘</td>
+      <td><span class="tag">CylinderGeometry</span></td>
+      <td>r=0.5, h=0.12, seg=16</td>
+      <td>y=-0.9，水平</td>
+      <td><span class="color-dot" style="background:#4a9ede"></span>#4a9ede 蓝</td>
+    </tr>
+    <tr>
+      <td>基座（整平座）</td>
+      <td><span class="tag">CylinderGeometry</span></td>
+      <td>r=0.45, h=0.25, seg=16</td>
+      <td>y=-0.6，水平</td>
+      <td><span class="color-dot" style="background:#3a8ece"></span>#3a8ece 中蓝</td>
+    </tr>
+    <tr>
+      <td>主机身（照准部）</td>
+      <td><span class="tag">BoxGeometry</span></td>
+      <td>w=1.0, h=0.9, d=0.7</td>
+      <td>y=0，居中</td>
+      <td><span class="color-dot" style="background:#1a5a8a"></span>#1a5a8a 深蓝</td>
+    </tr>
+    <tr>
+      <td>显示屏</td>
+      <td><span class="tag">BoxGeometry</span></td>
+      <td>w=0.12, h=0.35, d=0.05</td>
+      <td>x=0.55, y=0.1，贴在机身右侧</td>
+      <td><span class="color-dot" style="background:#00e5c8"></span>#00e5c8 青色发光</td>
+    </tr>
+    <tr>
+      <td>左支架</td>
+      <td><span class="tag">BoxGeometry</span></td>
+      <td>w=0.18, h=0.7, d=0.55</td>
+      <td>x=-0.59, y=0.6，机身左上</td>
+      <td><span class="color-dot" style="background:#1565a0"></span>#1565a0 蓝</td>
+    </tr>
+    <tr>
+      <td>右支架</td>
+      <td><span class="tag">BoxGeometry</span></td>
+      <td>w=0.18, h=0.7, d=0.55</td>
+      <td>x=+0.59, y=0.6，机身右上</td>
+      <td><span class="color-dot" style="background:#1565a0"></span>#1565a0 蓝</td>
+    </tr>
+    <tr>
+      <td>望远镜（镜筒）</td>
+      <td><span class="tag">CylinderGeometry</span></td>
+      <td>r=0.18, h=1.6, seg=12</td>
+      <td>rotation.z = π/2（水平），y=0.85，两支架间</td>
+      <td><span class="color-dot" style="background:#0d3a6a"></span>#0d3a6a 深蓝+描边</td>
+    </tr>
+    <tr>
+      <td>物镜盖（前端）</td>
+      <td><span class="tag">CylinderGeometry</span></td>
+      <td>r=0.2, h=0.1, seg=12</td>
+      <td>望远镜前端 x=+0.9, y=0.85</td>
+      <td><span class="color-dot" style="background:#00e5c8"></span>#00e5c8 青色镜片</td>
+    </tr>
+    <tr>
+      <td>顶部把手</td>
+      <td><span class="tag">BoxGeometry</span></td>
+      <td>w=0.5, h=0.2, d=0.15</td>
+      <td>y=1.3，机身正上方</td>
+      <td><span class="color-dot" style="background:#0d3a6a"></span>#0d3a6a 深蓝</td>
+    </tr>
+  </tbody>
+</table>
+
+<p style="text-align:center; color:#4dd0e1; font-size:12px; margin-top:16px; opacity:0.7;">
+  注：以上为单位尺寸，实际渲染时统一 scale 至约 10px 屏幕大小。全站仪始终位于场景原点 (0, 0, 0)。
+</p>
+
+</body>
+</html>
